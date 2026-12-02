@@ -1070,5 +1070,404 @@
 })();
 </script>
   <script src="/js/modules/pg_nonrepeat_drills.js?v=20261202"></script>
-</body>
-</html>
+
+<!-- CAT_DIRECT_SHUFFLE_V4 -->
+<script>
+(function () {
+  function shuffleArray(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  window._CAT_LIVE_QA_POOL = window._CAT_LIVE_QA_POOL || [];
+
+  async function loadCatLiveQa(reRender) {
+    try {
+      const r = await fetch("/api/questions?section=QUANT_CORE&limit=80&ts=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) return;
+      const d = await r.json();
+      const list = Array.isArray(d.questions) ? d.questions : [];
+      if (list.length) {
+        shuffleArray(list);
+        window._CAT_LIVE_QA_POOL = list.slice(0, 12).map((q, idx) => ({
+          id: q.id || ("CAT-PG-QA-" + idx + "-" + Date.now()),
+          type: (!Array.isArray(q.options) || q.options.length === 0) ? "SA_NUMERIC" : "MCQ",
+          prompt: "[PostgreSQL Live] " + q.prompt,
+          options: q.options || [],
+          answer: q.answer,
+          explanation: q.explanation || "Verified PostgreSQL solution."
+        }));
+        if (reRender && typeof window.renderActiveTab === "function") {
+          window.QUANT_DRILL_STATE = {};
+          window.QUANT_DRILL_IDX = 0;
+          window.renderActiveTab();
+        }
+      }
+    } catch (_) {}
+  }
+  loadCatLiveQa(false);
+
+  // Wrap Tab 1 drill getter so shuffled Live DB questions appear right at the top (Q1+)
+  setTimeout(() => {
+    const orig = window.getQuantDrillsForModule;
+    if (typeof orig === "function" && !orig._v4Wrapped) {
+      window.getQuantDrillsForModule = function (mod) {
+        const base = orig.apply(this, arguments) || [];
+        const live = window._CAT_LIVE_QA_POOL || [];
+        return window._CAT_QA_SHUFFLED ? [...live, ...base] : [...base, ...live];
+      };
+      window.getQuantDrillsForModule._v4Wrapped = true;
+    }
+  }, 200);
+
+  window.runCatShuffleFreshSet = async function (btn) {
+    const prev = btn ? btn.innerHTML : "";
+    if (btn) { btn.disabled = true; btn.innerHTML = "&#8635; Shuffling..."; }
+    try {
+      // Tab 1 QA: shuffle live pool + base drills and jump to Q1
+      window._CAT_QA_SHUFFLED = true;
+      if (typeof window.QUANT_DRILL_STATE === "object") {
+        window.QUANT_DRILL_STATE = {};
+        window.QUANT_DRILL_IDX = 0;
+      }
+      if (window.IPM_QUANT_DRILL_BANK) {
+        Object.values(window.IPM_QUANT_DRILL_BANK).forEach(arr => { if (Array.isArray(arr)) shuffleArray(arr); });
+      }
+      if (window.IPM_QUANT_SHORTCUTS) {
+        Object.values(window.IPM_QUANT_SHORTCUTS).forEach(p => { if (p && Array.isArray(p.extraDrills)) shuffleArray(p.extraDrills); });
+      }
+
+      // Tab 2 & Tab 3: trigger Reset Seen Pool if present, AND shuffle all visible drill cards so fresh DB questions move to Q1
+      const resetBtn = Array.from(document.querySelectorAll("button")).find(
+        b => /^Reset Seen Pool$/i.test((b.textContent || "").trim())
+      );
+      if (resetBtn) {
+        resetBtn.click();
+        setTimeout(() => {
+          const cards = Array.from(document.querySelectorAll("div")).filter(d =>
+            d.children.length >= 2 && /^(Practice Drill Q\d+|PostgreSQL Live|Live DB)/i.test((d.textContent || "").trim()) && d.parentElement
+          );
+          if (cards.length > 1) {
+            const parent = cards[0].parentElement;
+            shuffleArray(cards).forEach(c => parent.appendChild(c));
+          }
+        }, 350);
+      } else {
+        await loadCatLiveQa(true);
+      }
+    } finally {
+      setTimeout(() => {
+        if (btn && document.body.contains(btn)) {
+          btn.disabled = false;
+          btn.innerHTML = prev || "&#128256; Shuffle Fresh Set";
+        }
+      }, 300);
+    }
+  };
+
+  function placeCatShuffleButtons() {
+    document.querySelectorAll("button").forEach(btn => {
+      if (btn.dataset.catShuffleV4) return;
+      const t = (btn.textContent || "").trim();
+
+      // Tab 1: next to "View All 35" (or "View All XX")
+      if (/^View All\s+\d+/i.test(t) && btn.parentElement) {
+        btn.dataset.catShuffleV4 = "1";
+        const s = document.createElement("button");
+        s.type = "button";
+        s.onclick = (e) => { e.stopPropagation(); window.runCatShuffleFreshSet(s); };
+        s.className = "px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold cursor-pointer shadow-sm";
+        s.innerHTML = "&#128256; Shuffle Fresh Set";
+        btn.parentElement.appendChild(s);
+      }
+
+      // Tab 2 & Tab 3: right next to "Reset Seen Pool"
+      if (/^Reset Seen Pool$/i.test(t) && btn.parentElement) {
+        btn.dataset.catShuffleV4 = "1";
+        const s = document.createElement("button");
+        s.type = "button";
+        s.onclick = (e) => { e.stopPropagation(); window.runCatShuffleFreshSet(s); };
+        s.className = "px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer shadow-sm mr-2";
+        s.innerHTML = "&#128256; Shuffle Fresh Set";
+        btn.parentElement.insertBefore(s, btn);
+      }
+    });
+  }
+
+  setInterval(placeCatShuffleButtons, 250);
+})();
+</script>
+
+<!-- CAT_INLINE_MOCK_AUDIT_V1 -->
+<script>
+(function () {
+  window._CAT_SUPPRESS_POPUP = false;
+  window._CAT_LAST_CAPTURED_HTML = "";
+
+  // Global window.open hook: captures HTML whenever CAT generates a Marksheet & Script
+  const _origWinOpen = window.open;
+  window.open = function () {
+    if (!window._CAT_SUPPRESS_POPUP) {
+      return _origWinOpen.apply(this, arguments);
+    }
+    window._CAT_LAST_CAPTURED_HTML = "";
+    return {
+      document: {
+        open: function () {},
+        write: function (s) { window._CAT_LAST_CAPTURED_HTML += String(s || ""); },
+        writeln: function (s) { window._CAT_LAST_CAPTURED_HTML += String(s || "") + "\n"; },
+        close: function () {}
+      },
+      print: function () {},
+      focus: function () {},
+      close: function () {}
+    };
+  };
+
+  function detectActiveCatTrack() {
+    const activePill = Array.from(document.querySelectorAll("button")).find(b =>
+      (b.className.includes("bg-indigo-600") || b.className.includes("bg-emerald-600")) &&
+      /CAT Standard|XAT|NMAT|SNAP/i.test(b.textContent || "")
+    );
+    const t = (activePill ? activePill.textContent : "").toUpperCase();
+    if (t.includes("XAT")) return "XAT";
+    if (t.includes("NMAT") || t.includes("SNAP")) return "NMAT";
+    return "CAT";
+  }
+
+  function getModeFilteredMocks() {
+    const track = detectActiveCatTrack();
+    const found = [];
+    const seen = new Set();
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.startsWith("goalisb_cat_html_cache_")) continue;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k) || "null");
+        const list = Array.isArray(parsed)
+          ? parsed
+          : (parsed && typeof parsed === "object" ? Object.values(parsed).flat() : []);
+        if (!Array.isArray(list)) continue;
+
+        list.forEach((item) => {
+          if (!item || typeof item !== "object") return;
+          const sid = String(item.serialId || item.sessionId || item.id || "");
+          if (!sid || !/^(CAT|XAT|NMAT|SNAP)-/i.test(sid)) return;
+
+          if (track === "XAT" && !sid.toUpperCase().startsWith("XAT")) return;
+          if (track === "NMAT" && !/^(NMAT|SNAP)/i.test(sid)) return;
+          if (track === "CAT" && !sid.toUpperCase().startsWith("CAT")) return;
+
+          if (seen.has(sid)) return;
+          seen.add(sid);
+          found.push({
+            serialId: sid,
+            score: item.score !== undefined ? item.score : (item.totalScore || 0),
+            maxScore: item.maxScore || (track === "XAT" ? 75 : 198),
+            accuracy: item.accuracy || 0,
+            raw: item
+          });
+        });
+      } catch (_) {}
+    }
+    return found;
+  }
+
+  function triggerRowMarksheet(serialId, silent) {
+    const ledgerCard = document.getElementById("cat-mock-log-select")?.closest("div.rounded-2xl, div.bg-white, section") || document;
+    const rows = Array.from(ledgerCard.querySelectorAll("tr"));
+    const targetRow = rows.find(tr => tr.textContent.includes(serialId));
+    const btn = targetRow
+      ? Array.from(targetRow.querySelectorAll("button")).find(b => /Marksheet|Script|PDF/i.test(b.textContent || ""))
+      : null;
+
+    if (!btn) return "";
+    if (!silent) {
+      btn.click();
+      return "";
+    }
+
+    const cacheKey = "goalisb_cat_html_cache_" + serialId;
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) return cached;
+
+    window._CAT_SUPPRESS_POPUP = true;
+    window._CAT_LAST_CAPTURED_HTML = "";
+    try {
+      btn.click();
+    } finally {
+      window._CAT_SUPPRESS_POPUP = false;
+    }
+
+    if (window._CAT_LAST_CAPTURED_HTML) {
+      const clean = window._CAT_LAST_CAPTURED_HTML.replace(/<script[\s\S]*?<\/script>/gi, "");
+      try { localStorage.setItem(cacheKey, clean); } catch (_) {}
+      return clean;
+    }
+    return "";
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  window.renderCatSelectedMockAudit = function (serialId) {
+    const box = document.getElementById("cat-inline-mock-audit-box");
+    const sel = document.getElementById("cat-mock-log-select");
+    if (!box) return;
+    if (!serialId) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      if (sel) sel.value = "";
+      return;
+    }
+    const logs = getModeFilteredMocks();
+    const rec = logs.find(x => x.serialId === serialId) || logs[0];
+    if (!rec) return;
+
+    const rawScriptHtml = triggerRowMarksheet(rec.serialId, true); const scriptHtml = rawScriptHtml ? rawScriptHtml.replace(/\/\s*undefined\b/gi, "/ " + rec.maxScore) : "";
+
+    box.classList.remove("hidden");
+    box.innerHTML = `
+      <div class="pt-4 mt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/70 dark:bg-indigo-950/40 p-3 rounded-xl border border-indigo-200 dark:border-indigo-800">
+          <div class="text-xs font-extrabold text-indigo-900 dark:text-indigo-200">
+            Inspecting <span class="font-mono">${esc(rec.serialId)}</span> &bull; ${rec.score} / ${rec.maxScore} pts (${rec.accuracy}% Accuracy)
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="window._CAT_SUPPRESS_POPUP=false; const r=Array.from(document.querySelectorAll('tr')).find(tr=>tr.textContent.includes('${esc(rec.serialId)}')); const b=r?Array.from(r.querySelectorAll('button')).find(x=>/Marksheet|Script|PDF/i.test(x.textContent||'')):null; if(b)b.click();"
+              class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">
+              Download ${esc(rec.serialId)} PDF
+            </button>
+            <button type="button" onclick="window.renderCatSelectedMockAudit('');"
+              class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
+              Hide Audit &times;
+            </button>
+          </div>
+        </div>
+
+        ${scriptHtml ? `
+          <div class="border border-slate-200 rounded-xl bg-white p-4 max-h-[540px] overflow-y-auto shadow-inner">
+            ${scriptHtml}
+          </div>
+        ` : `
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            Click <strong>Download ${esc(rec.serialId)} PDF</strong> on the top right to view/print the full 66-question script.
+          </div>
+        `}
+      </div>
+    `;
+  };
+
+  function syncCompactGreStyleBar() {
+    const resetLogsBtn = Array.from(document.querySelectorAll("button")).find(
+      b => /Reset\s*\/\s*Clear Logs|Clear Log/i.test((b.textContent || "").trim())
+    );
+    if (!resetLogsBtn || !resetLogsBtn.parentElement) return;
+    const ledgerCard = resetLogsBtn.closest("div.rounded-2xl, div.bg-white, section") || resetLogsBtn.parentElement.parentElement;
+    if (!ledgerCard) return;
+
+    const logs = getModeFilteredMocks();
+    const latest = logs[0] || null;
+
+    const tbl = ledgerCard.querySelector("table");
+    if (tbl) {
+      const tblWrap = tbl.closest("div.overflow-x-auto") || tbl;
+      tblWrap.id = "cat-hidden-ledger-wrap";
+      tblWrap.style.display = "none";
+    }
+
+    const subP = Array.from(ledgerCard.querySelectorAll("div, p")).find(
+      el => el.children.length === 0 && /Synchronized with Tab 7 Target/i.test(el.textContent || "")
+    );
+    if (subP) {
+      subP.innerHTML = latest
+        ? `Latest Attempt: <strong>${esc(latest.serialId)}</strong> &mdash; <strong>${latest.score} / ${latest.maxScore} pts</strong> (${latest.accuracy}% Accuracy) &bull; Full ledger in Tab 7`
+        : `No attempts logged for this track yet &bull; Complete a proctored mock above or view Tab 7`;
+    }
+
+    const sig = logs.map(l => l.serialId).join("|");
+    let sel = document.getElementById("cat-mock-log-select");
+    if (!sel) {
+      sel = document.createElement("select");
+      sel.id = "cat-mock-log-select";
+      sel.className = "px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold text-slate-800 dark:text-slate-200 cursor-pointer";
+      sel.onchange = function () { window.renderCatSelectedMockAudit(this.value); };
+      resetLogsBtn.parentElement.insertBefore(sel, resetLogsBtn);
+
+      const auditBox = document.createElement("div");
+      auditBox.id = "cat-inline-mock-audit-box";
+      auditBox.className = "hidden";
+      ledgerCard.appendChild(auditBox);
+    }
+
+    if (sel.dataset.sig !== sig) {
+      sel.dataset.sig = sig;
+      const prevVal = sel.value;
+      sel.innerHTML = `<option value="">Select Mock from Log (${logs.length})...</option>` +
+        logs.map(lg => `<option value="${esc(lg.serialId)}">${esc(lg.serialId)} — ${lg.score}/${lg.maxScore} (${lg.accuracy}%)</option>`).join("");
+      if (prevVal && logs.some(l => l.serialId === prevVal)) sel.value = prevVal;
+    }
+  }
+
+  setInterval(syncCompactGreStyleBar, 350);
+})();
+</script>
+
+
+<!-- UNIVERSAL_SPLIT_PANE_SCROLL_V1 -->
+<style>
+  @media (min-width: 1024px) {
+    .goalisb-split-pane {
+      max-height: calc(100vh - 235px) !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      padding-right: 6px;
+    }
+    .goalisb-split-pane::-webkit-scrollbar {
+      width: 6px;
+    }
+    .goalisb-split-pane::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .goalisb-split-pane::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.55);
+      border-radius: 9999px;
+    }
+    .goalisb-split-pane::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.85);
+    }
+  }
+</style>
+<script>
+(function () {
+  function enforceConsistentSplitScroll() {
+    // Target every 12-column desktop split layout across Tabs 1, 2, 3, 6 & 7
+    document.querySelectorAll("div.grid").forEach(grid => {
+      if (!grid.className || !grid.className.includes("lg:grid-cols-12")) return;
+      // Skip full-mock active exam simulator (Tab 4/5) if it has a live countdown clock
+      if (grid.querySelector("#cbt-clock, #pm-clock, #mock-live-timer")) return;
+
+      const panes = Array.from(grid.children).filter(el =>
+        el.className && /lg:col-span-(4|5|7|8)/.test(el.className)
+      );
+      if (panes.length >= 2) {
+        panes.forEach(p => {
+          if (!p.classList.contains("goalisb-split-pane")) {
+            p.classList.add("goalisb-split-pane");
+          }
+        });
+      }
+    });
+  }
+
+  setInterval(enforceConsistentSplitScroll, 300);
+  window.addEventListener("DOMContentLoaded", enforceConsistentSplitScroll);
+})();
+</script>
+
+</body></html>
