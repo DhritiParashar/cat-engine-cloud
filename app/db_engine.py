@@ -824,7 +824,9 @@ try:
                     _idx_c.execute(_pg_seed_text(_ddl))
                 except Exception:
                     pass
-    seed_full_pyq_archive_to_postgres()
+    # BG_THREAD_PYQ_SEED
+    import threading as _seed_thr
+    _seed_thr.Thread(target=seed_full_pyq_archive_to_postgres, daemon=True).start()
 except Exception as _seed_err:
     print(f"[WARN] PYQ seed skipped on startup: {_seed_err}")
 
