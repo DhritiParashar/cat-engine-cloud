@@ -681,133 +681,154 @@ seed_initial_databank()
 # 7. NEON POSTGRESQL 2022-2026 PYQ SEEDER & QUERY API (ALIGNED TO ipm_questions)
 # ==============================================================================
 def seed_full_pyq_archive_to_postgres():
-    pyq_records = [
-        # --- IPMAT INDORE (2022 - 2026) ---
-        ("PYQ_IND_2026_Q1", "IPMAT_INDORE_RANCHI", "QUANT_SA", "SA_NUMERIC", "Logarithms & Equations",
-         "[IPMAT Indore 2026 • SA] Find the number of real solutions of log_2(x^2 - 5x + 6) = 1 + log_2(x - 2).",
-         [], "1", "log_2((x-2)(x-3)) = log_2(2(x-2)). Domain x > 3 => x - 3 = 2 => x = 5 (valid). Exactly 1 real solution.",
-         "2026", "IPMAT Indore"),
-        ("PYQ_IND_2025_Q1", "IPMAT_INDORE_RANCHI", "QUANT_MCQ", "MCQ", "Sequences & Series",
-         "[IPMAT Indore 2025 • MCQ] If the sum of the first n terms of an AP is 3n^2 + 5n, which term of the AP is 164?",
-         ["26th", "27th", "28th", "29th"], "1", "T_n = S_n - S_{n-1} = 6n + 2. Setting 6n + 2 = 164 gives n = 27.",
-         "2025", "IPMAT Indore"),
-        ("PYQ_IND_2024_Q1", "IPMAT_INDORE_RANCHI", "QUANT_SA", "SA_NUMERIC", "Permutations & Combinations",
-         "[IPMAT Indore 2024 • SA] How many 4-digit even numbers can be formed using the digits {1, 2, 3, 4, 5, 6} without repetition?",
-         [], "180", "Units digit from {2,4,6} (3 ways) x remaining 3 digits from 5 (5x4x3 = 60) = 180.",
-         "2024", "IPMAT Indore"),
-        ("PYQ_IND_2023_Q1", "IPMAT_INDORE_RANCHI", "QUANT_MCQ", "MCQ", "Matrices & Determinants",
-         "[IPMAT Indore 2023 • MCQ] If A is a 3x3 non-singular matrix such that |A| = 5, what is the value of |2 adj(A)|?",
-         ["40", "100", "200", "250"], "2", "|2 adj(A)| = 2^3 * |A|^(3-1) = 8 * 25 = 200.",
-         "2023", "IPMAT Indore"),
-        ("PYQ_IND_2022_Q1", "IPMAT_INDORE_RANCHI", "VARC", "MCQ", "Para Jumbles",
-         "[IPMAT Indore 2022 • VARC] Identify the opening sentence for a coherent paragraph on behavioral nudges in public policy:",
-         ["Behavioral nudges alter choice architecture without banning options.", "For instance, automatic enrollment raises participation dramatically.", "Unlike mandates, they preserve freedom of choice.", "Yet critics warn against covert paternalism."], "0",
-         "Definition sentence introduces the core concept before contrast and examples.",
-         "2022", "IPMAT Indore"),
-
-        # --- IPMAT ROHTAK (2022 - 2026) ---
-        ("PYQ_ROH_2026_Q1", "IPMAT_ROHTAK", "QUANT_MCQ", "MCQ", "Time, Speed & Distance",
-         "[IPMAT Rohtak 2026 • MCQ] Two trains 150 m and 250 m long run in opposite directions at 54 km/h and 36 km/h. In how many seconds do they cross each other?",
-         ["12 s", "16 s", "18 s", "20 s"], "1", "Relative speed = (54+36)*(5/18) = 25 m/s. Distance = 400 m. Time = 400/25 = 16 s.",
-         "2026", "IPMAT Rohtak"),
-        ("PYQ_ROH_2025_Q1", "IPMAT_ROHTAK", "DILR", "MCQ", "Circular Arrangement",
-         "[IPMAT Rohtak 2025 • LR] Six executives P, Q, R, S, T, U sit around a circular table facing center. P is opposite T, Q is immediately right of P, R is between T and S. Who is immediately left of T?",
-         ["R", "S", "U", "Q"], "0", "Clockwise order P-Q-U-T-R-S places R immediately to the left of T.",
-         "2025", "IPMAT Rohtak"),
-        ("PYQ_ROH_2024_Q1", "IPMAT_ROHTAK", "QUANT_MCQ", "MCQ", "Profit, Loss & Discount",
-         "[IPMAT Rohtak 2024 • MCQ] A trader marks goods 40% above CP and allows a 25% discount. Find his net profit percentage.",
-         ["5%", "10%", "15%", "12.5%"], "0", "MP = 140, SP = 140 * 0.75 = 105 => 5% profit.",
-         "2024", "IPMAT Rohtak"),
-        ("PYQ_ROH_2023_Q1", "IPMAT_ROHTAK", "VARC", "MCQ", "Idioms & Phrases",
-         "[IPMAT Rohtak 2023 • VARC] Closest meaning of the idiom 'To bell the cat':",
-         ["To tame a wild animal", "To undertake a dangerous task for common good", "To raise a false alarm", "To escape responsibility"], "1",
-         "'To bell the cat' means taking on a high-risk task for others' benefit.",
-         "2023", "IPMAT Rohtak"),
-        ("PYQ_ROH_2022_Q1", "IPMAT_ROHTAK", "QUANT_MCQ", "MCQ", "Mixtures & Alligation",
-         "[IPMAT Rohtak 2022 • MCQ] In what ratio must water be mixed with milk costing Rs. 60/L so selling at Rs. 60/L yields 20% profit?",
-         ["1 : 4", "1 : 5", "1 : 6", "2 : 5"], "1", "Mean CP = 60/1.2 = 50. Water(0) : Milk(60) around 50 => 10 : 50 = 1 : 5.",
-         "2022", "IPMAT Rohtak"),
-
-        # --- JIPMAT — BODH GAYA & JAMMU (2022 - 2026) ---
-        ("PYQ_JIP_2026_Q1", "JIPMAT_BG_JAMMU", "QUANT_MCQ", "MCQ", "Averages & Ages",
-         "[JIPMAT 2026 • MCQ] Average age of 24 students and their teacher is 15 years. Excluding the teacher, average drops by 1 year. Find the teacher's age.",
-         ["38 years", "39 years", "40 years", "41 years"], "1", "25*15 - 24*14 = 375 - 336 = 39 years.",
-         "2026", "JIPMAT"),
-        ("PYQ_JIP_2025_Q1", "JIPMAT_BG_JAMMU", "DILR", "MCQ", "Number Series",
-         "[JIPMAT 2025 • LR] Find the next term in the series: 3, 10, 29, 66, 127, ?",
-         ["216", "218", "220", "224"], "1", "Pattern is n^3 + 2: 6^3 + 2 = 218.",
-         "2025", "JIPMAT"),
-        ("PYQ_JIP_2024_Q1", "JIPMAT_BG_JAMMU", "QUANT_MCQ", "MCQ", "Compound Interest",
-         "[JIPMAT 2024 • MCQ] Difference between CI and SI on Rs. 10,000 for 2 years at 8% p.a. compounded annually is:",
-         ["Rs. 60", "Rs. 64", "Rs. 80", "Rs. 160"], "1", "P*(R/100)^2 = 10000 * 0.0064 = Rs. 64.",
-         "2024", "JIPMAT"),
-        ("PYQ_JIP_2023_Q1", "JIPMAT_BG_JAMMU", "VARC", "MCQ", "Prepositions",
-         "[JIPMAT 2023 • VARC] Fill in the blank: 'The board abstained _____ voting on the merger.'",
-         ["to", "from", "with", "against"], "1", "'Abstain' takes the fixed preposition 'from'.",
-         "2023", "JIPMAT"),
-        ("PYQ_JIP_2022_Q1", "JIPMAT_BG_JAMMU", "QUANT_MCQ", "MCQ", "Ratio & Proportion",
-         "[JIPMAT 2022 • MCQ] If A : B = 2 : 3 and B : C = 4 : 5, find A : B : C.",
-         ["8 : 12 : 15", "6 : 12 : 15", "8 : 10 : 15", "4 : 6 : 15"], "0", "Equalize B to 12 => 8 : 12 : 15.",
-         "2022", "JIPMAT"),
-
-        # --- IIM BANGALORE UG (2024 - 2026 ONLY; NO EXAM PRIOR TO 2024) ---
-        ("PYQ_IIMB_2026_Q1", "IIMB_UG_ECON_DS_DBE", "QUANT_MCQ", "MCQ", "Calculus & Optimization (B.Sc. Econ/DS)",
-         "[IIM Bangalore B.Sc. Econ/DS 2026 • MCQ] Total cost is C(q) = q^3 - 6q^2 + 15q + 10. At what output q > 0 is marginal cost minimized?",
-         ["q = 1", "q = 2", "q = 3", "q = 4"], "1", "MC(q) = 3q^2 - 12q + 15 => d(MC)/dq = 6q - 12 = 0 => q = 2.",
-         "2026", "IIM Bangalore"),
-        ("PYQ_IIMB_2026_Q2", "IIMB_UG_ECON_DS_DBE", "DILR", "MCQ", "Bayes Theorem (B.Sc. Data Science)",
-         "[IIM Bangalore B.Sc. Data Science 2026 • MCQ] A test has 95% sensitivity and 2% false-positive rate. If 1% of items are defective, what is P(Defective | Positive)?",
-         ["19.2%", "32.4%", "48.7%", "95.0%"], "1", "(0.01*0.95)/(0.01*0.95 + 0.99*0.02) = 0.0095/0.0293 = 32.4%.",
-         "2026", "IIM Bangalore"),
-        ("PYQ_IIMB_2025_Q1", "IIMB_UG_ECON_DS_DBE", "QUANT_MCQ", "MCQ", "Statistics & Dispersion (BBA DBE)",
-         "[IIM Bangalore BBA DBE 2025 • MCQ] If every observation in a dataset with variance 16 is multiplied by -3 and increased by 10, what is the new SD?",
-         ["4", "12", "22", "48"], "1", "SD scales by |-3| = 3 and ignores +10 shift => 3 * sqrt(16) = 12.",
-         "2025", "IIM Bangalore"),
-        ("PYQ_IIMB_2024_Q1", "IIMB_UG_ECON_DS_DBE", "VARC", "MCQ", "Digital Economy & Platforms (BBA DBE)",
-         "[IIM Bangalore BBA DBE 2024 • Business Awareness] Adding sellers on a two-sided marketplace increases utility for buyers due to:",
-         ["Direct same-side network effect", "Cross-side (indirect) network effect", "Diseconomies of scale", "Linear marginal utility"], "1",
-         "Two-sided platforms exhibit cross-side (indirect) network effects.",
-         "2024", "IIM Bangalore")
-    ]
-
-    # PRE_UPSERT_PG_INDEX_FIX
+    # SELF_HEALING_PYQ_SEED_GUARD
     try:
-        if "postgres" in str(engine.url).lower():
-            with engine.begin() as _fix_c:
-                for _t in ("ipm_questions", "questions", "cat_questions"):
-                    for _s in (f"ALTER TABLE {_t} ADD COLUMN IF NOT EXISTS is_pyq BOOLEAN DEFAULT FALSE", f"ALTER TABLE {_t} ADD COLUMN IF NOT EXISTS pyq_year VARCHAR(32)", f"ALTER TABLE {_t} ADD COLUMN IF NOT EXISTS pyq_exam VARCHAR(64)", f"ALTER TABLE {_t} ADD COLUMN IF NOT EXISTS source_tag VARCHAR(64)", f"DELETE FROM {_t} a USING {_t} b WHERE a.ctid < b.ctid AND a.q_code = b.q_code AND a.q_code IS NOT NULL", f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{_t}_q_code_uniq ON {_t} (q_code)"):
-                        try: _fix_c.execute(text(_s))
-                        except Exception: pass
+        from sqlalchemy import text as _sh_text
+        if 'postgres' in str(engine.url).lower():
+            with engine.connect().execution_options(isolation_level='AUTOCOMMIT') as _ac:
+                for _sql in [
+                    "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS is_pyq BOOLEAN DEFAULT FALSE",
+                    "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS pyq_year VARCHAR(32)",
+                    "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS pyq_exam VARCHAR(64)",
+                    "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS source_tag VARCHAR(64)",
+                    "DELETE FROM ipm_questions a USING ipm_questions b WHERE a.ctid < b.ctid AND a.q_code = b.q_code AND a.q_code IS NOT NULL",
+                    "CREATE UNIQUE INDEX IF NOT EXISTS idx_ipm_questions_q_code_unique ON ipm_questions (q_code)"
+                ]:
+                    try: _ac.execute(_sh_text(_sql))
+                    except Exception: pass
     except Exception:
         pass
-    with engine.begin() as conn:
-        for q_code, tags, sec, qtype, topic, prompt, opts, ans, exp, yr, ex_name in pyq_records:
-            try:
-                conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN pyq_exam VARCHAR(120)"))
-            except Exception:
-                pass
-            try:
-                conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN is_pyq BOOLEAN DEFAULT FALSE"))
-            except Exception:
-                pass
-            try:
-                conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN q_code VARCHAR(120)"))
-            except Exception:
-                pass
-            conn.execute(text("""
-                INSERT INTO ipm_questions (q_code, source_tag, section, topic, exam_tags, q_type, difficulty, prompt, options_json, answer, explanation, is_pyq, pyq_year, pyq_exam)
-                VALUES (:qc, 'PYQ_2022_2026', :sec, :top, :tags, :qt, 'Medium-Hard', :pr, :opts, :ans, :exp, TRUE, :yr, :ex)
-                ON CONFLICT (q_code) DO UPDATE SET
-                    is_pyq = TRUE,
-                    pyq_year = EXCLUDED.pyq_year,
-                    pyq_exam = EXCLUDED.pyq_exam,
-                    source_tag = 'PYQ_2022_2026'
-            """), {
-                "qc": q_code, "sec": sec, "top": topic, "tags": tags,
-                "qt": qtype, "pr": prompt, "opts": json.dumps(opts),
-                "ans": str(ans), "exp": exp, "yr": yr, "ex": ex_name
-            })
+    try:
+        pyq_records = [
+            # --- IPMAT INDORE (2022 - 2026) ---
+            ("PYQ_IND_2026_Q1", "IPMAT_INDORE_RANCHI", "QUANT_SA", "SA_NUMERIC", "Logarithms & Equations",
+             "[IPMAT Indore 2026 • SA] Find the number of real solutions of log_2(x^2 - 5x + 6) = 1 + log_2(x - 2).",
+             [], "1", "log_2((x-2)(x-3)) = log_2(2(x-2)). Domain x > 3 => x - 3 = 2 => x = 5 (valid). Exactly 1 real solution.",
+             "2026", "IPMAT Indore"),
+            ("PYQ_IND_2025_Q1", "IPMAT_INDORE_RANCHI", "QUANT_MCQ", "MCQ", "Sequences & Series",
+             "[IPMAT Indore 2025 • MCQ] If the sum of the first n terms of an AP is 3n^2 + 5n, which term of the AP is 164?",
+             ["26th", "27th", "28th", "29th"], "1", "T_n = S_n - S_{n-1} = 6n + 2. Setting 6n + 2 = 164 gives n = 27.",
+             "2025", "IPMAT Indore"),
+            ("PYQ_IND_2024_Q1", "IPMAT_INDORE_RANCHI", "QUANT_SA", "SA_NUMERIC", "Permutations & Combinations",
+             "[IPMAT Indore 2024 • SA] How many 4-digit even numbers can be formed using the digits {1, 2, 3, 4, 5, 6} without repetition?",
+             [], "180", "Units digit from {2,4,6} (3 ways) x remaining 3 digits from 5 (5x4x3 = 60) = 180.",
+             "2024", "IPMAT Indore"),
+            ("PYQ_IND_2023_Q1", "IPMAT_INDORE_RANCHI", "QUANT_MCQ", "MCQ", "Matrices & Determinants",
+             "[IPMAT Indore 2023 • MCQ] If A is a 3x3 non-singular matrix such that |A| = 5, what is the value of |2 adj(A)|?",
+             ["40", "100", "200", "250"], "2", "|2 adj(A)| = 2^3 * |A|^(3-1) = 8 * 25 = 200.",
+             "2023", "IPMAT Indore"),
+            ("PYQ_IND_2022_Q1", "IPMAT_INDORE_RANCHI", "VARC", "MCQ", "Para Jumbles",
+             "[IPMAT Indore 2022 • VARC] Identify the opening sentence for a coherent paragraph on behavioral nudges in public policy:",
+             ["Behavioral nudges alter choice architecture without banning options.", "For instance, automatic enrollment raises participation dramatically.", "Unlike mandates, they preserve freedom of choice.", "Yet critics warn against covert paternalism."], "0",
+             "Definition sentence introduces the core concept before contrast and examples.",
+             "2022", "IPMAT Indore"),
 
+            # --- IPMAT ROHTAK (2022 - 2026) ---
+            ("PYQ_ROH_2026_Q1", "IPMAT_ROHTAK", "QUANT_MCQ", "MCQ", "Time, Speed & Distance",
+             "[IPMAT Rohtak 2026 • MCQ] Two trains 150 m and 250 m long run in opposite directions at 54 km/h and 36 km/h. In how many seconds do they cross each other?",
+             ["12 s", "16 s", "18 s", "20 s"], "1", "Relative speed = (54+36)*(5/18) = 25 m/s. Distance = 400 m. Time = 400/25 = 16 s.",
+             "2026", "IPMAT Rohtak"),
+            ("PYQ_ROH_2025_Q1", "IPMAT_ROHTAK", "DILR", "MCQ", "Circular Arrangement",
+             "[IPMAT Rohtak 2025 • LR] Six executives P, Q, R, S, T, U sit around a circular table facing center. P is opposite T, Q is immediately right of P, R is between T and S. Who is immediately left of T?",
+             ["R", "S", "U", "Q"], "0", "Clockwise order P-Q-U-T-R-S places R immediately to the left of T.",
+             "2025", "IPMAT Rohtak"),
+            ("PYQ_ROH_2024_Q1", "IPMAT_ROHTAK", "QUANT_MCQ", "MCQ", "Profit, Loss & Discount",
+             "[IPMAT Rohtak 2024 • MCQ] A trader marks goods 40% above CP and allows a 25% discount. Find his net profit percentage.",
+             ["5%", "10%", "15%", "12.5%"], "0", "MP = 140, SP = 140 * 0.75 = 105 => 5% profit.",
+             "2024", "IPMAT Rohtak"),
+            ("PYQ_ROH_2023_Q1", "IPMAT_ROHTAK", "VARC", "MCQ", "Idioms & Phrases",
+             "[IPMAT Rohtak 2023 • VARC] Closest meaning of the idiom 'To bell the cat':",
+             ["To tame a wild animal", "To undertake a dangerous task for common good", "To raise a false alarm", "To escape responsibility"], "1",
+             "'To bell the cat' means taking on a high-risk task for others' benefit.",
+             "2023", "IPMAT Rohtak"),
+            ("PYQ_ROH_2022_Q1", "IPMAT_ROHTAK", "QUANT_MCQ", "MCQ", "Mixtures & Alligation",
+             "[IPMAT Rohtak 2022 • MCQ] In what ratio must water be mixed with milk costing Rs. 60/L so selling at Rs. 60/L yields 20% profit?",
+             ["1 : 4", "1 : 5", "1 : 6", "2 : 5"], "1", "Mean CP = 60/1.2 = 50. Water(0) : Milk(60) around 50 => 10 : 50 = 1 : 5.",
+             "2022", "IPMAT Rohtak"),
+
+            # --- JIPMAT — BODH GAYA & JAMMU (2022 - 2026) ---
+            ("PYQ_JIP_2026_Q1", "JIPMAT_BG_JAMMU", "QUANT_MCQ", "MCQ", "Averages & Ages",
+             "[JIPMAT 2026 • MCQ] Average age of 24 students and their teacher is 15 years. Excluding the teacher, average drops by 1 year. Find the teacher's age.",
+             ["38 years", "39 years", "40 years", "41 years"], "1", "25*15 - 24*14 = 375 - 336 = 39 years.",
+             "2026", "JIPMAT"),
+            ("PYQ_JIP_2025_Q1", "JIPMAT_BG_JAMMU", "DILR", "MCQ", "Number Series",
+             "[JIPMAT 2025 • LR] Find the next term in the series: 3, 10, 29, 66, 127, ?",
+             ["216", "218", "220", "224"], "1", "Pattern is n^3 + 2: 6^3 + 2 = 218.",
+             "2025", "JIPMAT"),
+            ("PYQ_JIP_2024_Q1", "JIPMAT_BG_JAMMU", "QUANT_MCQ", "MCQ", "Compound Interest",
+             "[JIPMAT 2024 • MCQ] Difference between CI and SI on Rs. 10,000 for 2 years at 8% p.a. compounded annually is:",
+             ["Rs. 60", "Rs. 64", "Rs. 80", "Rs. 160"], "1", "P*(R/100)^2 = 10000 * 0.0064 = Rs. 64.",
+             "2024", "JIPMAT"),
+            ("PYQ_JIP_2023_Q1", "JIPMAT_BG_JAMMU", "VARC", "MCQ", "Prepositions",
+             "[JIPMAT 2023 • VARC] Fill in the blank: 'The board abstained _____ voting on the merger.'",
+             ["to", "from", "with", "against"], "1", "'Abstain' takes the fixed preposition 'from'.",
+             "2023", "JIPMAT"),
+            ("PYQ_JIP_2022_Q1", "JIPMAT_BG_JAMMU", "QUANT_MCQ", "MCQ", "Ratio & Proportion",
+             "[JIPMAT 2022 • MCQ] If A : B = 2 : 3 and B : C = 4 : 5, find A : B : C.",
+             ["8 : 12 : 15", "6 : 12 : 15", "8 : 10 : 15", "4 : 6 : 15"], "0", "Equalize B to 12 => 8 : 12 : 15.",
+             "2022", "JIPMAT"),
+
+            # --- IIM BANGALORE UG (2024 - 2026 ONLY; NO EXAM PRIOR TO 2024) ---
+            ("PYQ_IIMB_2026_Q1", "IIMB_UG_ECON_DS_DBE", "QUANT_MCQ", "MCQ", "Calculus & Optimization (B.Sc. Econ/DS)",
+             "[IIM Bangalore B.Sc. Econ/DS 2026 • MCQ] Total cost is C(q) = q^3 - 6q^2 + 15q + 10. At what output q > 0 is marginal cost minimized?",
+             ["q = 1", "q = 2", "q = 3", "q = 4"], "1", "MC(q) = 3q^2 - 12q + 15 => d(MC)/dq = 6q - 12 = 0 => q = 2.",
+             "2026", "IIM Bangalore"),
+            ("PYQ_IIMB_2026_Q2", "IIMB_UG_ECON_DS_DBE", "DILR", "MCQ", "Bayes Theorem (B.Sc. Data Science)",
+             "[IIM Bangalore B.Sc. Data Science 2026 • MCQ] A test has 95% sensitivity and 2% false-positive rate. If 1% of items are defective, what is P(Defective | Positive)?",
+             ["19.2%", "32.4%", "48.7%", "95.0%"], "1", "(0.01*0.95)/(0.01*0.95 + 0.99*0.02) = 0.0095/0.0293 = 32.4%.",
+             "2026", "IIM Bangalore"),
+            ("PYQ_IIMB_2025_Q1", "IIMB_UG_ECON_DS_DBE", "QUANT_MCQ", "MCQ", "Statistics & Dispersion (BBA DBE)",
+             "[IIM Bangalore BBA DBE 2025 • MCQ] If every observation in a dataset with variance 16 is multiplied by -3 and increased by 10, what is the new SD?",
+             ["4", "12", "22", "48"], "1", "SD scales by |-3| = 3 and ignores +10 shift => 3 * sqrt(16) = 12.",
+             "2025", "IIM Bangalore"),
+            ("PYQ_IIMB_2024_Q1", "IIMB_UG_ECON_DS_DBE", "VARC", "MCQ", "Digital Economy & Platforms (BBA DBE)",
+             "[IIM Bangalore BBA DBE 2024 • Business Awareness] Adding sellers on a two-sided marketplace increases utility for buyers due to:",
+             ["Direct same-side network effect", "Cross-side (indirect) network effect", "Diseconomies of scale", "Linear marginal utility"], "1",
+             "Two-sided platforms exhibit cross-side (indirect) network effects.",
+             "2024", "IIM Bangalore")
+        ]
+
+        # PRE_UPSERT_PG_INDEX_FIX
+        try:
+            if "postgres" in str(engine.url).lower():
+                with engine.begin() as _fix_c:
+                    for _t in ("ipm_questions", "questions", "cat_questions"):
+                        for _s in (f"ALTER TABLE {_t} ADD COLUMN IF NOT EXISTS is_pyq BOOLEAN DEFAULT FALSE", f"ALTER TABLE {_t} ADD COLUMN IF NOT EXISTS pyq_year VARCHAR(32)", f"ALTER TABLE {_t} ADD COLUMN IF NOT EXISTS pyq_exam VARCHAR(64)", f"ALTER TABLE {_t} ADD COLUMN IF NOT EXISTS source_tag VARCHAR(64)", f"DELETE FROM {_t} a USING {_t} b WHERE a.ctid < b.ctid AND a.q_code = b.q_code AND a.q_code IS NOT NULL", f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{_t}_q_code_uniq ON {_t} (q_code)"):
+                            try: _fix_c.execute(text(_s))
+                            except Exception: pass
+        except Exception:
+            pass
+        with engine.begin() as conn:
+            for q_code, tags, sec, qtype, topic, prompt, opts, ans, exp, yr, ex_name in pyq_records:
+                try:
+                    conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN pyq_exam VARCHAR(120)"))
+                except Exception:
+                    pass
+                try:
+                    conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN is_pyq BOOLEAN DEFAULT FALSE"))
+                except Exception:
+                    pass
+                try:
+                    conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN q_code VARCHAR(120)"))
+                except Exception:
+                    pass
+                conn.execute(text("""
+                    INSERT INTO ipm_questions (q_code, source_tag, section, topic, exam_tags, q_type, difficulty, prompt, options_json, answer, explanation, is_pyq, pyq_year, pyq_exam)
+                    VALUES (:qc, 'PYQ_2022_2026', :sec, :top, :tags, :qt, 'Medium-Hard', :pr, :opts, :ans, :exp, TRUE, :yr, :ex)
+                    ON CONFLICT (q_code) DO UPDATE SET
+                        is_pyq = TRUE,
+                        pyq_year = EXCLUDED.pyq_year,
+                        pyq_exam = EXCLUDED.pyq_exam,
+                        source_tag = 'PYQ_2022_2026'
+                """), {
+                    "qc": q_code, "sec": sec, "top": topic, "tags": tags,
+                    "qt": qtype, "pr": prompt, "opts": json.dumps(opts),
+                    "ans": str(ans), "exp": exp, "yr": yr, "ex": ex_name
+                })
+
+    except Exception as _seed_exc:
+        print(f'[WARN] Non-fatal PYQ seed error ignored on startup: {_seed_exc}')
+        return
 try:
     from sqlalchemy import text as _pg_seed_text
     if "postgres" in str(engine.url).lower():
@@ -824,7 +845,6 @@ try:
                     _idx_c.execute(_pg_seed_text(_ddl))
                 except Exception:
                     pass
-    # BG_THREAD_PYQ_SEED
     import threading as _seed_thr
     _seed_thr.Thread(target=seed_full_pyq_archive_to_postgres, daemon=True).start()
 except Exception as _seed_err:
