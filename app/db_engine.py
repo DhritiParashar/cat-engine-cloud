@@ -770,6 +770,16 @@ def seed_full_pyq_archive_to_postgres():
          "2024", "IIM Bangalore")
     ]
 
+    # PRE_UPSERT_PG_INDEX_FIX
+    try:
+        if "postgres" in str(engine.url).lower():
+            with engine.begin() as _fix_c:
+                for _t in ("ipm_questions", "questions", "cat_questions"):
+                    for _s in (f"ALTER TABLE {_t} ADD COLUMN IF NOT EXISTS is_pyq BOOLEAN DEFAULT FALSE", f"ALTER TABLE {_t} ADD COLUMN IF NOT EXISTS pyq_year VARCHAR(32)", f"ALTER TABLE {_t} ADD COLUMN IF NOT EXISTS pyq_exam VARCHAR(64)", f"ALTER TABLE {_t} ADD COLUMN IF NOT EXISTS source_tag VARCHAR(64)", f"DELETE FROM {_t} a USING {_t} b WHERE a.ctid < b.ctid AND a.q_code = b.q_code AND a.q_code IS NOT NULL", f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{_t}_q_code_uniq ON {_t} (q_code)"):
+                        try: _fix_c.execute(text(_s))
+                        except Exception: pass
+    except Exception:
+        pass
     with engine.begin() as conn:
         for q_code, tags, sec, qtype, topic, prompt, opts, ans, exp, yr, ex_name in pyq_records:
             try:

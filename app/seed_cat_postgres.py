@@ -1691,23 +1691,6 @@ def _build_cat_480_bank():
 CAT_2026_QUESTIONS = _build_cat_480_bank()
 
 def seed_cat_2026_postgres(engine):
-    TO_PG_SCHEMA_MIGRATION_V1
-    
-    if "postgresql" in str(engine.url).lower() or "postgres" in str(engine.url).lower():
-        with engine.begin() as m_conn:
-            for ddl in [
-                "ALTER TABLE questions ADD COLUMN IF NOT EXISTS is_pyq BOOLEAN DEFAULT FALSE",
-                "ALTER TABLE questions ADD COLUMN IF NOT EXISTS pyq_year VARCHAR(32)",
-                "ALTER TABLE questions ADD COLUMN IF NOT EXISTS pyq_exam VARCHAR(64)",
-                "ALTER TABLE questions ADD COLUMN IF NOT EXISTS source_tag VARCHAR(64)",
-                "CREATE UNIQUE INDEX IF NOT EXISTS idx_questions_q_code_unique ON questions (q_code)"
-            ]:
-                try:
-                    m_conn.execute(text(ddl))
-                except Exception:
-                    pass
-    pt Exception:
-    pass
     with engine.begin() as conn:
         conn.execute(text("DELETE FROM ipm_questions WHERE exam_tags NOT LIKE '%CAT_2026%'"))
         upsert_sql = text("""
