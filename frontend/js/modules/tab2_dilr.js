@@ -208,7 +208,8 @@ window.renderTab2 = function (el) {
         <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">Master Study Guide</span>
       </div>
       <p>${m.overview}</p>
-      <p><strong>Concept Bridge:</strong> ${m.bridge}</p>
+      <p><strong>Concept Bridge (School Intuition vs. CAT Execution):</strong> ${m.bridge}</p>
+        <p><strong>Deep Structural Architecture &amp; Triage Protocol:</strong> ${m.deepGuide || 'Anchor deterministic constraints first, eliminate symmetric or impossible branches immediately, and verify boundary invariants before locking TITA/MCQ answers.'}</p>
       <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
         <strong class="text-indigo-600">Prerequisites &amp; Core Identities:</strong> ${m.prereq}
       </div>

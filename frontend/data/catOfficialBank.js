@@ -4483,3 +4483,48 @@ window.IPM_TRAPS_CLINIC = [
     }
   }
 ];
+
+// EXHAUSTIVE MASTER STUDY GUIDE EXPANSION (5-PART ARCHITECTURE FOR ALL MODULES)
+(function expandAllCatStudyGuides() {
+  const R = window.IPM_CHAPTER_REFRESHERS || {};
+  Object.keys(R).forEach(key => {
+    const ref = R[key];
+    if (!ref || ref._exhaustiveExpanded) return;
+    ref._exhaustiveExpanded = true;
+
+    const baseParas = Array.isArray(ref.overviewParagraphs) && ref.overviewParagraphs.length
+      ? [...ref.overviewParagraphs]
+      : (ref.overview ? [ref.overview] : []);
+
+    const prereqs = Array.isArray(ref.prerequisites) ? ref.prerequisites : [];
+    const laws = Array.isArray(ref.corePrinciples) ? ref.corePrinciples : [];
+    const traps = Array.isArray(ref.conceptBridgeTraps) ? ref.conceptBridgeTraps : [];
+
+    if (prereqs.length) {
+      baseParas.push(
+        "Foundational Theorem & Identity Architecture: Mastery of this module rests on " + prereqs.length +
+        " non-negotiable structural pillars: " + prereqs.slice(0, 4).join(" | ") +
+        (prereqs.length > 4 ? " — alongside secondary identities: " + prereqs.slice(4).join(" | ") : "")
+      );
+    }
+
+    if (laws.length) {
+      baseParas.push(
+        "99.5%ile Structural Invariants & Shortcut Laws: Instead of brute-force casework, top scorers compress multi-step problems into single-line invariant checks: " +
+        laws.join(" | ")
+      );
+    }
+
+    const metrics = ref.examMetrics || {};
+    const trapSummary = traps.length
+      ? traps.map(t => `${t.pitfall} -> ${t.bridge}`).join("; ")
+      : "Verify domain restrictions, integer constraints, and boundary equality cases before locking any MCQ or TITA answer.";
+
+    baseParas.push(
+      `Exam-Day Triage, Pacing & Negative-Marking Shield (${metrics.weightage || "High-Yield CAT Module"} | Target Pace: ${metrics.targetPace || "1.5–2.0 mins/Q"}): ` +
+      `Prioritize ${metrics.strategy || "structural invariant recognition"} on Pass 1. Mandatory Trap Checklist: ${trapSummary}`
+    );
+
+    ref.overviewParagraphs = baseParas;
+  });
+})();
