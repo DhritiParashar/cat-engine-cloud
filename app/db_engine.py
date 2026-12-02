@@ -808,7 +808,25 @@ def seed_full_pyq_archive_to_postgres():
                 "ans": str(ans), "exp": exp, "yr": yr, "ex": ex_name
             })
 
-seed_full_pyq_archive_to_postgres()
+try:
+    from sqlalchemy import text as _pg_seed_text
+    if "postgres" in str(engine.url).lower():
+        with engine.begin() as _idx_c:
+            for _ddl in [
+                "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS is_pyq BOOLEAN DEFAULT FALSE",
+                "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS pyq_year VARCHAR(32)",
+                "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS pyq_exam VARCHAR(64)",
+                "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS source_tag VARCHAR(64)",
+                "DELETE FROM ipm_questions a USING ipm_questions b WHERE a.ctid < b.ctid AND a.q_code = b.q_code AND a.q_code IS NOT NULL",
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_ipm_questions_q_code_unique ON ipm_questions (q_code)"
+            ]:
+                try:
+                    _idx_c.execute(_pg_seed_text(_ddl))
+                except Exception:
+                    pass
+    seed_full_pyq_archive_to_postgres()
+except Exception as _seed_err:
+    print(f"[WARN] PYQ seed skipped on startup: {_seed_err}")
 
 def get_pyq_questions_from_db(exam: str = "ALL", year: str = "ALL") -> list:
     with engine.begin() as conn:
