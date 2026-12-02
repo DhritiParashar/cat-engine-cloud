@@ -208,8 +208,10 @@ window.renderTab2 = function (el) {
         <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">Master Study Guide</span>
       </div>
       <p>${m.overview}</p>
-      <p><strong>Concept Bridge (School Intuition vs. CAT Execution):</strong> ${m.bridge}</p>
-        <p><strong>Deep Structural Architecture &amp; Triage Protocol:</strong> ${m.deepGuide || 'Anchor deterministic constraints first, eliminate symmetric or impossible branches immediately, and verify boundary invariants before locking TITA/MCQ answers.'}</p>
+      <p><strong>Concept Bridge (Intuitive Trial-and-Error vs. CAT Matrix Execution):</strong> ${m.bridge}</p>
+        <p><strong>Foundational Structural Architecture &amp; Grid Mechanics:</strong> ${m.architecture || 'Every CAT DILR set hides a primary structural spine—either an ordered sequence (slots/days/ranks), a bipartite assignment grid, or a conservation invariant (fixed total matches, points, or capacity). Construct a single master matrix indexed by the tightest constraint first, encode negative exclusions (X != Slot 1, 5) directly inside cells, and never build separate tables for each sub-question.'}</p>
+        <p><strong>99.5%ile Invariants &amp; Binary Branching Rules:</strong> ${m.invariants || 'Whenever a clue yields exactly two valid placements, split immediately into parallel Case A and Case B columns rather than holding branches in working memory. Use degree-sum identities, parity checks, and extreme-value bounds (min/max possible score or flow) to kill invalid branches within 30 seconds.'}</p>
+        <p><strong>Exam-Day Set Selection &amp; Triage Shield (10–12 Mins/Set):</strong> ${m.triage || 'Spend the first 3–4 minutes scanning all 4 DILR sets before writing a single symbol. Lock in sets with hard numerical anchors, unique totals, or explicit "Must Be True / Cannot Be True" conditional questions—and abandon any open-ended multi-case set that shows zero deterministic anchors after 4 minutes.'}</p>
       <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
         <strong class="text-indigo-600">Prerequisites &amp; Core Identities:</strong> ${m.prereq}
       </div>

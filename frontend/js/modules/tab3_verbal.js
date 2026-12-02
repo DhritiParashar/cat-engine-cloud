@@ -184,8 +184,10 @@ window.renderVerbalStudio3 = function (el) {
         <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">Master Study Guide</span>
       </div>
       <p>${v.overview}</p>
-      <p><strong>Concept Bridge (School Intuition vs. CAT Execution):</strong> ${v.bridge}</p>
-        <p><strong>Deep Structural Architecture &amp; Triage Protocol:</strong> ${v.deepGuide || 'Anchor deterministic constraints first, eliminate symmetric or impossible branches immediately, and verify boundary invariants before locking TITA/MCQ answers.'}</p>
+      <p><strong>Concept Bridge (Passive Reading vs. CAT Structural Synthesis):</strong> ${v.bridge}</p>
+        <p><strong>Foundational Discourse &amp; Argument Architecture:</strong> ${v.architecture || 'CAT VARC passages and TITA paragraphs are engineered around rhetorical pivots rather than surface facts. Map every paragraph by its structural function—Claim, Counter-Evidence, Concession, Qualification, or Synthesis—and separate the author’s core thesis from viewpoints merely attributed to external scholars or critics.'}</p>
+        <p><strong>99.5%ile Elimination Rules &amp; TITA Cohesion Laws:</strong> ${v.invariants || 'In Reading Comprehension MCQs, eliminate choices that commit Scope Distortion (too broad/narrow), Extreme Absolutes (always, never, solely), or Reversed Causality. In TITA Para-Jumbles, Odd-One-Out, and Para-Summary, lock mandatory pronoun-antecedent chains, chronological/logical connectors, and central-theme completeness before finalizing.'}</p>
+        <p><strong>Exam-Day VARC Pacing &amp; Accuracy Protocol (40 Mins / 24 Qs):</strong> ${v.triage || 'Allocate 26–28 minutes across 3–4 RC passages (7–8 mins per passage + 4 questions) and 12–14 minutes to 8 VA questions. Never re-read an entire 500-word passage per question—verify inferences against your 5-word paragraph map and use TITA zero-negative-marking (+3/0) questions for guaranteed attempt upside.'}</p>
       <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
         <strong class="text-indigo-600">Prerequisites &amp; Core Structural Rules:</strong> ${v.prereq}
       </div>
