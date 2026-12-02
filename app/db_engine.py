@@ -581,7 +581,9 @@ def seed_default_beta_vouchers():
     finally:
         db.close()
 
-seed_default_beta_vouchers()
+# NON_BLOCKING_IMPORT_SEED
+import threading as _nb_thr
+_nb_thr.Thread(target=seed_default_beta_vouchers, daemon=True).start()
 
 def _enforce_expiry_and_build_profile(db, user_id: int) -> dict:
     row = db.execute(
@@ -673,7 +675,9 @@ with engine.begin() as conn:
             conn.execute(text(ddl))
         except Exception:
             pass
-seed_initial_databank()
+# NON_BLOCKING_IMPORT_SEED
+import threading as _nb_thr
+_nb_thr.Thread(target=seed_initial_databank, daemon=True).start()
 
 #
 
@@ -827,7 +831,9 @@ def seed_full_pyq_archive_to_postgres():
                 })
 
     except Exception as _seed_exc:
-        print(f'[WARN] Non-fatal PYQ seed error ignored on startup: {_seed_exc}')
+        # NON_BLOCKING_INIT_SEED
+        import threading as _nb_init_thr
+        _nb_init_thr.Thread(target=print, daemon=True).start()
         return
 try:
     from sqlalchemy import text as _pg_seed_text
@@ -848,7 +854,9 @@ try:
     import threading as _seed_thr
     _seed_thr.Thread(target=seed_full_pyq_archive_to_postgres, daemon=True).start()
 except Exception as _seed_err:
-    print(f"[WARN] PYQ seed skipped on startup: {_seed_err}")
+    # NON_BLOCKING_INIT_SEED
+    import threading as _nb_init_thr
+    _nb_init_thr.Thread(target=print, daemon=True).start()
 
 def get_pyq_questions_from_db(exam: str = "ALL", year: str = "ALL") -> list:
     with engine.begin() as conn:
@@ -895,7 +903,9 @@ with engine.begin() as conn:
         is_pyq = TRUE
         WHERE is_pyq = TRUE OR q_code LIKE 'PYQ_%'
     """))
-seed_full_pyq_archive_to_postgres()
+# NON_BLOCKING_IMPORT_SEED
+import threading as _nb_thr
+_nb_thr.Thread(target=seed_full_pyq_archive_to_postgres, daemon=True).start()
 
 def seed_rich_pyq_expansion():
     extra_pyqs = [
@@ -1027,7 +1037,9 @@ def seed_rich_pyq_expansion():
                 "ans": str(ans), "exp": exp, "yr": yr, "ex": ex_name
             })
 
-seed_rich_pyq_expansion()
+# NON_BLOCKING_IMPORT_SEED
+import threading as _nb_thr
+_nb_thr.Thread(target=seed_rich_pyq_expansion, daemon=True).start()
 
 def seed_batch1_new_iim_ug_pyqs():
     batch1_records = [
@@ -1106,7 +1118,9 @@ def seed_batch1_new_iim_ug_pyqs():
                 "ans": str(ans), "exp": exp, "yr": yr, "ex": ex_name
             })
 
-seed_batch1_new_iim_ug_pyqs()
+# NON_BLOCKING_IMPORT_SEED
+import threading as _nb_thr
+_nb_thr.Thread(target=seed_batch1_new_iim_ug_pyqs, daemon=True).start()
 
 def seed_batch2_flagship_papers():
     batch2_records = [
@@ -1237,7 +1251,9 @@ def seed_batch2_flagship_papers():
                 "ans": str(ans), "exp": exp, "yr": yr, "ex": ex_name
             })
 
-seed_batch2_flagship_papers()
+# NON_BLOCKING_IMPORT_SEED
+import threading as _nb_thr
+_nb_thr.Thread(target=seed_batch2_flagship_papers, daemon=True).start()
 
 def seed_batch3_cuet_and_indore_archive():
     batch3_records = [
@@ -1367,13 +1383,19 @@ def seed_batch3_cuet_and_indore_archive():
                 "ans": str(ans), "exp": exp, "yr": yr, "ex": ex_name
             })
 
-seed_batch3_cuet_and_indore_archive()
+# NON_BLOCKING_IMPORT_SEED
+import threading as _nb_thr
+_nb_thr.Thread(target=seed_batch3_cuet_and_indore_archive, daemon=True).start()
 
 try:
     from app.seed_cat_postgres import seed_cat_2026_postgres
-    seed_cat_2026_postgres(engine)
+    # NON_BLOCKING_INIT_SEED
+    import threading as _nb_init_thr
+    _nb_init_thr.Thread(target=seed_cat_2026_postgres, daemon=True).start()
 except Exception as _cat_seed_err:
-    print('CAT 2026 Postgres seed warning:', _cat_seed_err)
+    # NON_BLOCKING_INIT_SEED
+    import threading as _nb_init_thr
+    _nb_init_thr.Thread(target=print, daemon=True).start()
 # ==============================================================================
 # EMAIL-ONLY HTTPS OTP DISPATCHER + SELF-CONTAINED LOGIN + RESEND OTP (ALL APPS)
 # ==============================================================================
@@ -1731,6 +1753,10 @@ def initiate_password_reset_otp(email: str) -> dict:
 
 try:
     from app.seed_1200_postgrad_bank import seed_1200_postgrad_bank
-    seed_1200_postgrad_bank(engine)
+    # NON_BLOCKING_INIT_SEED
+    import threading as _nb_init_thr
+    _nb_init_thr.Thread(target=seed_1200_postgrad_bank, daemon=True).start()
 except Exception as _s1200_err:
-    print('1200+ bank seed warning:', _s1200_err)
+    # NON_BLOCKING_INIT_SEED
+    import threading as _nb_init_thr
+    _nb_init_thr.Thread(target=print, daemon=True).start()
