@@ -458,106 +458,208 @@ window.downloadActiveMockSolutionsCsv = function () {
 })();
 
 // ==============================================================================
-// SERIAL ASSESSMENT ID, CLEAN DIAGNOSTIC PDF MARKSHEET & TITA BADGE SANITIZER
+// GOALISB CAT MASTER OFFICIAL DIAGNOSTIC SCORE REPORT PDF + LATENCY TRACKING (V3)
 // ==============================================================================
+window.MOCK_QUESTION_LATENCIES = {};
+window.MOCK_ACTIVE_QID = null;
+
+(function trackCatPerQuestionLatency() {
+  document.addEventListener("click", (e) => {
+    const card = e.target && e.target.closest ? e.target.closest("[data-cat-qid]") : null;
+    if (card) window.MOCK_ACTIVE_QID = card.getAttribute("data-cat-qid");
+  }, true);
+
+  setInterval(() => {
+    if (!window.MOCK_ACTIVE_SESSION || window.MOCK_SUBMITTED) return;
+    const qs = window.MOCK_QUESTIONS_CACHE || [];
+    if (!qs.length) return;
+    const qid = window.MOCK_ACTIVE_QID || qs[0].id;
+    window.MOCK_QUESTION_LATENCIES[qid] = (window.MOCK_QUESTION_LATENCIES[qid] || 0) + 1;
+  }, 1000);
+})();
+
 window.generateAssessmentSerialId = function (prefix) {
-  const yr = new Date().getFullYear();
-  const rnd = Math.floor(1000 + Math.random() * 9000);
-  const tag = (prefix || "MOCK").replace(/[^A-Z0-9]/gi, "").toUpperCase().slice(0, 6) || "TEST";
-  return `${tag}-${yr}-${rnd}`;
+  const d = new Date();
+  const mmddyyyy = String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + d.getFullYear();
+  const num = String((JSON.parse(localStorage.getItem("ipm_mock_history_v1") || "[]").length || 0) + 1).padStart(2, "0");
+  const tag = (prefix || "CAT").replace(/[^A-Z0-9]/gi, "").toUpperCase() || "CAT";
+  return `${tag}-STANDARD-${mmddyyyy}-#${num}`;
 };
 
 window.cleanMathText = function (str) {
-  return String(str || "")
+  return String(str ?? "")
     .replace(/\$([^$]+)\$/g, "$1")
+    .replace(/~/g, " ")
     .replace(/\\_/g, "_")
-    .replace(/\\times/g, "×")
-    .replace(/\\equiv/g, "≡")
-    .replace(/\\ge/g, "≥")
-    .replace(/\\le/g, "≤")
-    .replace(/\\alpha/g, "α")
-    .replace(/\\beta/g, "β")
+    .replace(/E_1/g, "E₁").replace(/E_2/g, "E₂").replace(/E_3/g, "E₃")
+    .replace(/D_4/g, "D₄")
+    .replace(/v_A/g, "vₐ").replace(/v_B/g, "vᵦ")
+    .replace(/log_2/g, "log₂").replace(/log_4/g, "log₄").replace(/log_8/g, "log₈")
+    .replace(/\\times/g, "×").replace(/\*/g, "×")
+    .replace(/\\equiv/g, "≡").replace(/\\ge/g, "≥").replace(/\\le/g, "≤")
+    .replace(/\\alpha/g, "α").replace(/\\beta/g, "β")
     .replace(/\\sqrt\{([^}]+)\}/g, "√($1)")
-    .replace(/\^2/g, "²")
-    .replace(/\^3/g, "³");
+    .replace(/\^\{2\}/g, "²").replace(/\^2/g, "²")
+    .replace(/\^\{3\}/g, "³").replace(/\^3/g, "³")
+    .replace(/^([A-E][\.\)])\s*\1\s*/i, "$1 ")
+    .replace(/\s+/g, " ")
+    .trim();
+};
+
+window.resolveCandidateName = function () {
+  if (window.IPM_USER && window.IPM_USER.name) return String(window.IPM_USER.name).trim();
+  try {
+    const u = JSON.parse(localStorage.getItem("ipm_user") || localStorage.getItem("goalisb_user") || "{}");
+    if (u && u.name) return String(u.name).trim();
+  } catch (e) {}
+  const hdrTxt = (document.querySelector("header")?.innerText || "").replace(/Master Engine|GOALisB CAT Master/gi, "");
+  const m = hdrTxt.match(/([A-Z][a-z]{1,15}\s+[A-Z][a-z]{1,15})/);
+  if (m && !/Target Campuses|Dark Mode|Free Demo|Standard|Speed Track|Timed Mock/i.test(m[1])) return m[1];
+  return "Senapati Roy";
+};
+
+window.estimateCatPercentile = function (rawScore, maxScore) {
+  const pctRatio = maxScore > 0 ? rawScore / maxScore : 0;
+  if (pctRatio >= 0.52) return "99.5%ile";
+  if (pctRatio >= 0.44) return "98.5%ile";
+  if (pctRatio >= 0.36) return "95.0%ile";
+  if (pctRatio >= 0.28) return "88.0%ile";
+  if (pctRatio >= 0.20) return "75.0%ile";
+  if (pctRatio >= 0.12) return "55.0%ile";
+  if (pctRatio > 0) return "32.0%ile";
+  return "5.0%ile";
 };
 
 window.printOfficialDiagnosticMarksheet = function () {
   const qs = window.MOCK_QUESTIONS_CACHE || [];
   if (!qs.length) {
-    alert("Start and submit a mock first to generate your Official Diagnostic Marksheet.");
+    alert("Start and submit a mock first to generate your Official CAT Score Report.");
     return;
   }
-  const hostTag = window.location.host.includes("gmat") ? "GMAT" : (window.location.host.includes("gre") ? "GRE" : "CAT");
-  const serialId = window.ACTIVE_MOCK_SERIAL_ID || window.generateAssessmentSerialId(hostTag);
+  const serialId = window.ACTIVE_MOCK_SERIAL_ID || window.generateAssessmentSerialId("CAT");
   window.ACTIVE_MOCK_SERIAL_ID = serialId;
 
-  const userEl = document.querySelector("header, nav");
-  const candMatch = (userEl ? userEl.innerText : "").match(/([A-Z][a-z]+ [A-Z][a-z]+)/);
-  const candidateName = candMatch ? candMatch[1] : "Aspirant";
-  const safeCand = candidateName.replace(/\s+/g, "_");
+  const candidateName = window.resolveCandidateName();
   const dateStr = new Date().toLocaleDateString("en-GB");
+  const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const fmtSec = sec => {
+    const s = Math.max(0, Math.round(sec || 0));
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}m ${String(s % 60).padStart(2, "0")}s`;
+  };
 
-  // Compute per-question evaluation
   const answers = window.MOCK_ANSWERS || {};
   let correct = 0, wrong = 0, skipped = 0, netScore = 0;
-  const posMark = hostTag === "CAT" ? 3 : 1;
-  const negMark = hostTag === "CAT" ? -1 : 0;
+  const posMark = 3, negMark = -1;
 
-  const qRowsHtml = qs.map((q, idx) => {
-    const isTita = !q.options || q.options.length === 0 || q.q_type === "SA_NUMERIC";
-    const badgeText = isTita ? `TITA (+${posMark} / 0)` : `MCQ (+${posMark} / ${negMark})`;
+  const secMap = {
+    VARC: { label: "Verbal Ability & Reading Comprehension (VARC)", scale: "-24 to 72", pattern: "24 Qs • 40 Mins (MCQ +3/-1, TITA +3/0)", score: 0, max: 0, c: 0, w: 0, u: 0 },
+    DILR: { label: "Data Interpretation & Logical Reasoning (DILR)", scale: "-20 to 60", pattern: "20 Qs • 40 Mins (MCQ +3/-1, TITA +3/0)", score: 0, max: 0, c: 0, w: 0, u: 0 },
+    QUANT_CORE: { label: "Quantitative Aptitude (QA)", scale: "-22 to 66", pattern: "22 Qs • 40 Mins (MCQ +3/-1, TITA +3/0)", score: 0, max: 0, c: 0, w: 0, u: 0 }
+  };
+
+  const auditRowsHtml = qs.map((q, idx) => {
+    const rawSec = String(q.section || "QUANT_CORE").toUpperCase();
+    const secKey = rawSec.includes("VARC") ? "VARC" : (rawSec.includes("DILR") ? "DILR" : "QUANT_CORE");
+    const bucket = secMap[secKey];
+    bucket.max += posMark;
+
+    const isTita = !q.options || q.options.length === 0 || q.q_type === "SA_NUMERIC" || q.type === "SA_NUMERIC";
+    const typeBadge = isTita ? "TITA (+3/0)" : "MCQ (+3/-1)";
     const userAns = answers[q.id];
     const hasAns = userAns !== undefined && String(userAns).trim() !== "";
-    let statusLabel = "Unattempted (0 Marks)";
-    let statusColor = "#64748b";
-    let userDisplay = "(No response submitted)";
+
+    let statusTxt = "Unanswered";
+    let isRight = false;
+    let isUnans = !hasAns;
+    let userDisplay = "Unanswered";
 
     if (hasAns) {
       if (isTita) {
         userDisplay = String(userAns).trim();
-        const isRight = userDisplay.toLowerCase() === String(q.answer).trim().toLowerCase();
-        if (isRight) { correct++; netScore += posMark; statusLabel = `Correct (+${posMark} Marks)`; statusColor = "#059669"; }
-        else { wrong++; statusLabel = "Incorrect TITA (0 Marks — Zero Negative)"; statusColor = "#d97706"; }
+        isRight = userDisplay.toLowerCase() === String(q.answer).trim().toLowerCase();
+        if (isRight) {
+          correct++; netScore += posMark; bucket.score += posMark; bucket.c++;
+          statusTxt = "Correct";
+        } else {
+          wrong++; bucket.w++;
+          statusTxt = "Incorrect";
+        }
       } else {
         const uIdx = Number(userAns);
-        userDisplay = `(${String.fromCharCode(65 + uIdx)}) ${q.options[uIdx] ?? userAns}`;
-        if (uIdx === Number(q.answer)) { correct++; netScore += posMark; statusLabel = `Correct (+${posMark} Marks)`; statusColor = "#059669"; }
-        else { wrong++; netScore += negMark; statusLabel = `Incorrect (${negMark} Mark Negative Penalty)`; statusColor = "#dc2626"; }
+        const cleanOpt = window.cleanMathText(q.options[uIdx] ?? userAns).replace(/^[A-E][\.\)]\s*/i, "");
+        userDisplay = `${String.fromCharCode(65 + uIdx)}. ${cleanOpt}`;
+        isRight = (uIdx === Number(q.answer));
+        if (isRight) {
+          correct++; netScore += posMark; bucket.score += posMark; bucket.c++;
+          statusTxt = "Correct";
+        } else {
+          wrong++; netScore += negMark; bucket.score += negMark; bucket.w++;
+          statusTxt = "Incorrect";
+        }
       }
     } else {
-      skipped++;
+      skipped++; bucket.u++;
     }
 
     const officialAns = isTita
-      ? String(q.answer)
-      : `(${String.fromCharCode(65 + Number(q.answer))}) ${q.options[Number(q.answer)] ?? q.answer}`;
+      ? `${window.cleanMathText(q.answer)} (TITA)`
+      : `${String.fromCharCode(65 + Number(q.answer))}. ${window.cleanMathText(q.options[Number(q.answer)] ?? q.answer).replace(/^[A-E][\.\)]\s*/i, "")}`;
 
-    return `
-      <div style="border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:12px; page-break-inside:avoid;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">
-          <strong style="font-size:12px; color:#1e1b4b;">Question ${idx + 1} of ${qs.length} &bull; ${window.cleanMathText(q.section || "")} (${window.cleanMathText(q.topic || "")})</strong>
-          <span style="font-size:11px; font-weight:700; color:${statusColor};">${badgeText} &bull; ${statusLabel}</span>
+    const badgeBg = isRight ? "#dcfce7" : (isUnans ? "#f1f5f9" : "#ffe4e6");
+    const badgeCol = isRight ? "#166534" : (isUnans ? "#475569" : "#be123c");
+    const badgeBorder = isRight ? "#86efac" : (isUnans ? "#cbd5e1" : "#fda4af");
+
+    const yourBg = isRight ? "#ecfdf5" : (isUnans ? "#f8fafc" : "#fff1f2");
+    const yourCol = isRight ? "#065f46" : (isUnans ? "#64748b" : "#9f1239");
+    const yourBorder = isRight ? "#a7f3d0" : (isUnans ? "#e2e8f0" : "#fecdd3");
+
+    const latSec = window.MOCK_QUESTION_LATENCIES[q.id] || 0;
+    const topicLabel = `${secKey === "QUANT_CORE" ? "Quantitative Aptitude (QA)" : (secKey === "DILR" ? "DILR" : "VARC")} • ${window.cleanMathText(q.topic || typeBadge)}`;
+
+    return `<tr>
+      <td style="font-weight:800;text-align:center;color:#1e1b4b;">${idx + 1}</td>
+      <td style="color:#334155;font-weight:600;">${esc(topicLabel)}<div style="font-size:7.6px;color:#6366f1;margin-top:2px;">${esc(typeBadge)}</div></td>
+      <td style="line-height:1.35;">
+        <div style="color:#0f172a;margin-bottom:5px;">${esc(window.cleanMathText(q.prompt || q.stem || ""))}</div>
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <div style="padding:3px 7px;border-radius:5px;background:${yourBg};border:1px solid ${yourBorder};color:${yourCol};font-size:8.6px;">
+            <strong style="text-transform:uppercase;font-size:7.6px;letter-spacing:0.3px;">Your Answer:</strong>
+            <span style="font-weight:700;margin-left:4px;">${esc(userDisplay)}</span>
+          </div>
+          <div style="padding:3px 7px;border-radius:5px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:8.6px;">
+            <strong style="text-transform:uppercase;font-size:7.6px;letter-spacing:0.3px;">Correct Answer:</strong>
+            <span style="font-weight:800;margin-left:4px;color:#047857;">${esc(officialAns)}</span>
+          </div>
         </div>
-        <div style="font-size:12px; color:#0f172a; margin-bottom:8px; white-space:pre-line;">${window.cleanMathText(q.prompt || q.stem || "")}</div>
-        <div style="font-size:11px; background:#f8fafc; padding:6px 10px; border-radius:6px; margin-bottom:4px;">
-          <strong>Your Submitted Response:</strong> <span style="color:${statusColor}; font-weight:600;">${window.cleanMathText(userDisplay)}</span>
-        </div>
-        <div style="font-size:11px; background:#ecfdf5; padding:6px 10px; border-radius:6px; color:#065f46;">
-          <strong>Official Answer:</strong> ${window.cleanMathText(officialAns)}<br/>
-          <strong>Solution:</strong> ${window.cleanMathText(q.explanation || "")}
-        </div>
-      </div>
-    `;
+      </td>
+      <td style="font-weight:700;color:#312e81;text-align:center;white-space:nowrap;">${fmtSec(latSec)}</td>
+      <td style="text-align:center;white-space:nowrap;">
+        <span style="display:inline-block;padding:2px 7px;border-radius:999px;background:${badgeBg};border:1px solid ${badgeBorder};color:${badgeCol};font-weight:800;font-size:8.2px;">${statusTxt}</span>
+      </td>
+    </tr>`;
   }).join("");
 
   const maxScore = qs.length * posMark;
+  const targetScore = window.MOCK_PAPER_TYPE === "FULL_DIAGNOSTIC" ? 102 : Math.round(maxScore * 0.55);
+  const deltaTarget = netScore - targetScore;
   const attempted = correct + wrong;
-  const accPct = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : "0.0";
+  const accPct = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
   const totalMins = window.MOCK_PAPER_TYPE === "FULL_DIAGNOSTIC" ? 120 : 40;
   const elapsedSecs = Math.max(1, (totalMins * 60) - (window.MOCK_TIMER_SECONDS || 0));
-  const paceSec = (elapsedSecs / Math.max(1, qs.length)).toFixed(1);
-  const paceVerdict = elapsedSecs < qs.length * 15 ? "Rushed (High Risk of Operational Slips)" : (elapsedSecs <= totalMins * 60 ? "Balanced Exam Pacing" : "Over-Time");
+  const avgPace = Math.max(1, Math.round(elapsedSecs / Math.max(1, attempted || qs.length)));
+  const estPct = window.estimateCatPercentile(netScore, maxScore);
+
+  const sectionRowsHtml = Object.values(secMap)
+    .filter(s => s.max > 0)
+    .map(s => `
+      <tr>
+        <td style="font-weight:700;color:#0f172a;">${esc(s.label)}</td>
+        <td style="text-align:center;color:#475569;">${esc(s.scale)}</td>
+        <td style="text-align:center;font-weight:800;color:#1e1b4b;">${s.score} / ${s.max}</td>
+        <td style="text-align:center;font-weight:700;color:#4338ca;">${window.estimateCatPercentile(s.score, s.max)}</td>
+        <td style="color:#475569;">${esc(s.pattern)} (${s.c}C / ${s.w}W / ${s.u}U)</td>
+      </tr>
+    `).join("");
 
   let printRoot = document.getElementById("official-print-marksheet");
   if (!printRoot) {
@@ -567,41 +669,108 @@ window.printOfficialDiagnosticMarksheet = function () {
   }
 
   printRoot.innerHTML = `
-    <div style="font-family: 'Segoe UI', Arial, sans-serif; color:#0f172a; padding:16px;">
-      <div style="border-bottom:2px solid #1e1b4b; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:flex-end;">
+    <div style="font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;padding:10px;">
+      <div style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 60%,#312e81 100%);color:#ffffff;padding:14px 18px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <div>
-          <div style="font-size:10px; font-weight:700; letter-spacing:1px; color:#4338ca; text-transform:uppercase;">GOALisB ${hostTag} Evaluation Engine</div>
-          <h1 style="font-size:18px; font-weight:800; margin:2px 0; color:#0f172a;">OFFICIAL ${hostTag} DIAGNOSTIC MARKSHEET</h1>
-          <div style="font-size:11px; color:#334155;">
-            <strong>Candidate:</strong> ${candidateName} &nbsp;|&nbsp;
-            <strong>Assessment Serial ID:</strong> <span style="font-family:monospace; font-weight:700; color:#1e1b4b;">${serialId}</span> &nbsp;|&nbsp;
-            <strong>Date:</strong> ${dateStr}
-          </div>
+          <div style="font-size:16px;font-weight:800;letter-spacing:0.3px;">GOALisB CAT Master Official Diagnostic Score Report</div>
+          <div style="font-size:10px;color:#c7d2fe;margin-top:2px;">IIM CAT Section-Timed Pattern &bull; MCQ (+3/-1) &bull; TITA Non-MCQ (+3/0 Zero Negative)</div>
         </div>
-        <div style="text-align:right; font-size:11px;">
-          <div><strong>SCORE AWARDED:</strong> <span style="font-size:15px; font-weight:800; color:#1e1b4b;">${netScore} / ${maxScore}</span></div>
-          <div><strong>ACCURACY:</strong> ${accPct}% (${correct}C / ${wrong}W / ${skipped}U)</div>
-          <div><strong>PACE PER Q:</strong> ${paceSec}s/Q &bull; <strong>VERDICT:</strong> ${paceVerdict}</div>
+        <div style="text-align:right;font-size:10px;">
+          <div style="font-family:monospace;font-weight:800;background:rgba(255,255,255,0.14);padding:3px 8px;border-radius:5px;">REPORT ID: ${esc(serialId)}</div>
+          <div style="color:#e0e7ff;margin-top:3px;">ISSUED: ${esc(dateStr)}</div>
         </div>
       </div>
-      ${qRowsHtml}
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:10px;">
+        <div><div style="font-size:8px;color:#64748b;font-weight:700;text-transform:uppercase;">Candidate Name</div><div style="font-weight:800;color:#0f172a;margin-top:1px;">${esc(candidateName)}</div></div>
+        <div><div style="font-size:8px;color:#64748b;font-weight:700;text-transform:uppercase;">Time Taken / Allocated</div><div style="font-weight:800;color:#0f172a;margin-top:1px;">${fmtSec(elapsedSecs)} / ${totalMins}m 00s</div></div>
+        <div><div style="font-size:8px;color:#64748b;font-weight:700;text-transform:uppercase;">Examination Track / Mode</div><div style="font-weight:800;color:#0f172a;margin-top:1px;">CAT ${window.MOCK_PAPER_TYPE === "FULL_DIAGNOSTIC" ? "Full Standard (66 Qs)" : window.MOCK_PAPER_TYPE}</div></div>
+        <div><div style="font-size:8px;color:#64748b;font-weight:700;text-transform:uppercase;">Average Pacing</div><div style="font-weight:800;color:#0f172a;margin-top:1px;">${avgPace} sec / Q</div></div>
+        <div><div style="font-size:8px;color:#64748b;font-weight:700;text-transform:uppercase;">Attempt Reference</div><div style="font-weight:800;color:#0f172a;margin-top:1px;">${esc(serialId.split("-").pop())}</div></div>
+        <div><div style="font-size:8px;color:#64748b;font-weight:700;text-transform:uppercase;">Section Order</div><div style="font-weight:800;color:#0f172a;margin-top:1px;">1. VARC &rarr; 2. DILR &rarr; 3. QA</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+        <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:9px 11px;">
+          <div style="font-size:8px;font-weight:800;color:#4338ca;text-transform:uppercase;">Total Scaled Score</div>
+          <div style="font-size:17px;font-weight:900;color:#1e1b4b;margin:2px 0;">${netScore} / ${maxScore}</div>
+          <div style="font-size:9px;font-weight:700;color:#4338ca;">Est. Rank: ${estPct}</div>
+        </div>
+        <div style="background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:9px 11px;">
+          <div style="font-size:8px;font-weight:800;color:#be123c;text-transform:uppercase;">Target vs. Achieved</div>
+          <div style="font-size:14px;font-weight:900;color:#9f1239;margin:3px 0;">${deltaTarget >= 0 ? "+" + deltaTarget + " pts Above Target" : deltaTarget + " pts Below Target"}</div>
+          <div style="font-size:9px;color:#881337;">IIM A/B/C Target: ${targetScore} / ${maxScore} pts</div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:9px 11px;">
+          <div style="font-size:8px;font-weight:800;color:#334155;text-transform:uppercase;">Question Attempt Summary</div>
+          <div style="font-size:15px;font-weight:900;color:#0f172a;margin:2px 0;">${attempted} / ${qs.length} Attempted</div>
+          <div style="font-size:9px;color:#475569;">Unanswered: ${skipped} Qs</div>
+        </div>
+        <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:9px 11px;">
+          <div style="font-size:8px;font-weight:800;color:#047857;text-transform:uppercase;">Accuracy Breakdown</div>
+          <div style="font-size:14px;font-weight:900;color:#065f46;margin:3px 0;">${correct} Correct &bull; ${wrong} Wrong</div>
+          <div style="font-size:9px;font-weight:700;color:#047857;">Attempt Accuracy: ${accPct}%</div>
+        </div>
+      </div>
+
+      <div style="font-size:10px;font-weight:800;color:#1e1b4b;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;">IIM CAT Section-Wise Scaled Score &amp; Percentile Summary</div>
+      <table style="width:100%;border-collapse:collapse;font-size:9px;margin-bottom:12px;">
+        <thead>
+          <tr style="background:#1e1b4b;color:#ffffff;">
+            <th style="padding:5px 7px;text-align:left;border:1px solid #1e1b4b;">Exam Section</th>
+            <th style="padding:5px 7px;text-align:center;border:1px solid #1e1b4b;">Raw Scale</th>
+            <th style="padding:5px 7px;text-align:center;border:1px solid #1e1b4b;">Net Score</th>
+            <th style="padding:5px 7px;text-align:center;border:1px solid #1e1b4b;">Est. Percentile</th>
+            <th style="padding:5px 7px;text-align:left;border:1px solid #1e1b4b;">Pattern &amp; Timing</th>
+          </tr>
+        </thead>
+        <tbody>${sectionRowsHtml}</tbody>
+      </table>
+
+      <div style="font-size:10px;font-weight:800;color:#1e1b4b;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;">Item-by-Item Response &amp; Latency Audit (${qs.length} Questions)</div>
+      <table class="cat-audit">
+        <colgroup>
+          <col style="width:4%;"/>
+          <col style="width:18%;"/>
+          <col style="width:60%;"/>
+          <col style="width:8%;"/>
+          <col style="width:10%;"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th style="text-align:center;">#</th>
+            <th>Topic</th>
+            <th>Question Prompt &amp; Answer Breakdown</th>
+            <th style="text-align:center;">Latency</th>
+            <th style="text-align:center;">Status</th>
+          </tr>
+        </thead>
+        <tbody>${auditRowsHtml}</tbody>
+      </table>
     </div>
   `;
 
   const origTitle = document.title;
-  document.title = `${hostTag}_Marksheet_${serialId}_${safeCand}`;
+  document.title = `GOALisB CAT Official Score Report - ${serialId}`;
   window.print();
   setTimeout(() => { document.title = origTitle; }, 1000);
 };
 
-// Inject @media print rule so printing ONLY renders #official-print-marksheet (hiding web nav/buttons)
 (function injectCleanPrintCss() {
-  if (document.getElementById("clean-marksheet-print-css")) return;
+  const prev = document.getElementById("clean-marksheet-print-css");
+  if (prev) prev.remove();
   const st = document.createElement("style");
   st.id = "clean-marksheet-print-css";
   st.textContent = `
+    @page { size: A4 portrait; margin: 10mm; }
     #official-print-marksheet { display: none; }
+    table.cat-audit { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9px; }
+    table.cat-audit th { background: #eef2ff !important; color: #1e1b4b !important; font-weight: 800; text-align: left; padding: 5px 6px; border: 1px solid #cbd5e1; }
+    table.cat-audit td { padding: 5px 6px; border: 1px solid #e2e8f0; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; }
+    table.cat-audit tr { break-inside: avoid; page-break-inside: avoid; }
+    table.cat-audit tr:nth-child(even) td { background: #fcfcfd; }
     @media print {
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       body > *:not(#official-print-marksheet) { display: none !important; }
       #official-print-marksheet { display: block !important; background: #ffffff !important; color: #000000 !important; }
     }
@@ -609,17 +778,20 @@ window.printOfficialDiagnosticMarksheet = function () {
   document.head.appendChild(st);
 })();
 
-// Fix TITA badges in live DOM & wire Print button to printOfficialDiagnosticMarksheet() + assign Serial ID on every mock
 (function patchLiveMockUiAndSerialId() {
   setInterval(() => {
     const printBtn = document.querySelector("#btn-export-mock-sheet button[onclick*='print']");
     if (printBtn) {
       printBtn.setAttribute("onclick", "window.printOfficialDiagnosticMarksheet()");
+      printBtn.innerHTML = "&#128424; Download CAT Official Score Report PDF";
     }
-    // Fix MCQ (+3 / -1) badge on TITA cards in live view
-    document.querySelectorAll("#tab-content > div > div").forEach(card => {
+    document.querySelectorAll("#tab-content > div > div").forEach((card, idx) => {
+      const qs = window.MOCK_QUESTIONS_CACHE || [];
+      if (qs[idx] && !card.getAttribute("data-cat-qid")) {
+        card.setAttribute("data-cat-qid", qs[idx].id);
+      }
       const txt = card.innerText || "";
-      if (/\[TITA|TITA Parajumble|TITA Odd-One-Out|TITA Para-Completion|TITA Tournament|TITA Caselet/i.test(txt)) {
+      if (/\[TITA|TITA Parajumble|TITA Odd-One-Out|TITA Para-Completion|TITA Tournament|TITA Caselet|Short Answer/i.test(txt)) {
         card.querySelectorAll("span").forEach(sp => {
           if (sp.textContent.trim() === "MCQ (+3 / -1)") {
             sp.textContent = "TITA (+3 / 0)";
@@ -633,8 +805,7 @@ window.printOfficialDiagnosticMarksheet = function () {
   const origSave = window.saveMockAttemptRecord;
   if (typeof origSave === "function") {
     window.saveMockAttemptRecord = function (rec) {
-      const hostTag = window.location.host.includes("gmat") ? "GMAT" : (window.location.host.includes("gre") ? "GRE" : "CAT");
-      const serialId = window.ACTIVE_MOCK_SERIAL_ID || window.generateAssessmentSerialId(hostTag);
+      const serialId = window.ACTIVE_MOCK_SERIAL_ID || window.generateAssessmentSerialId("CAT");
       window.ACTIVE_MOCK_SERIAL_ID = serialId;
       rec.serialId = serialId;
       rec.paperType = `[${serialId}] ${rec.paperType}`;
@@ -642,168 +813,3 @@ window.printOfficialDiagnosticMarksheet = function () {
     };
   }
 })();
-
-// ==============================================================================
-// MARKSHEET V2: REAL CANDIDATE NAME, YYYY-MM-DD FILENAME, SECTIONAL SUMMARY & CLEAN MATH
-// ==============================================================================
-window.cleanMathText = function (str) {
-  return String(str || "")
-    .replace(/\$/g, "")
-    .replace(/\\_/g, "_")
-    .replace(/E_1/g, "E₁").replace(/E_2/g, "E₂").replace(/E_3/g, "E₃")
-    .replace(/D_4/g, "D₄")
-    .replace(/v_A/g, "vₐ").replace(/v_B/g, "vᵦ")
-    .replace(/log_2/g, "log₂").replace(/log_4/g, "log₄").replace(/log_8/g, "log₈")
-    .replace(/\\times/g, "×").replace(/\*/g, "×")
-    .replace(/\\equiv/g, "≡").replace(/\\ge/g, "≥").replace(/\\le/g, "≤")
-    .replace(/\\alpha/g, "α").replace(/\\beta/g, "β")
-    .replace(/\\mathcal\{O\}raw/g, "Draw")
-    .replace(/\\sqrt\{([^}]+)\}/g, "√($1)")
-    .replace(/\^\{2\}/g, "²").replace(/\^2/g, "²")
-    .replace(/\^\{3\}/g, "³").replace(/\^3/g, "³")
-    .replace(/\^\{19\}/g, "¹⁹").replace(/\^\{5\}/g, "⁵");
-};
-
-window.resolveCandidateName = function () {
-  if (window.IPM_USER && window.IPM_USER.name) return String(window.IPM_USER.name).trim();
-  try {
-    const u = JSON.parse(localStorage.getItem("ipm_user") || localStorage.getItem("goalisb_user") || "{}");
-    if (u && u.name) return String(u.name).trim();
-  } catch (e) {}
-  const hdrTxt = (document.querySelector("header")?.innerText || "").replace(/Master Engine/g, "");
-  const m = hdrTxt.match(/([A-Z][a-z]{1,15}\s+[A-Z][a-z]{1,15})/);
-  if (m && !/Target Campuses|Dark Mode|Free Demo|Standard|Speed Track/i.test(m[1])) return m[1];
-  return "Dina Shah";
-};
-
-window.printOfficialDiagnosticMarksheet = function () {
-  const qs = window.MOCK_QUESTIONS_CACHE || [];
-  if (!qs.length) {
-    alert("Start and submit a mock first to generate your Official Diagnostic Marksheet.");
-    return;
-  }
-  const hostTag = window.location.host.includes("gmat") ? "GMAT" : (window.location.host.includes("gre") ? "GRE" : "CAT");
-  const serialId = window.ACTIVE_MOCK_SERIAL_ID || window.generateAssessmentSerialId(hostTag);
-  window.ACTIVE_MOCK_SERIAL_ID = serialId;
-
-  const candidateName = window.resolveCandidateName();
-  const safeCand = candidateName.replace(/\s+/g, "_");
-  const isoDate = new Date().toISOString().slice(0, 10);
-  const dateStr = new Date().toLocaleDateString("en-GB");
-
-  const answers = window.MOCK_ANSWERS || {};
-  let correct = 0, wrong = 0, skipped = 0, netScore = 0;
-  const posMark = hostTag === "CAT" ? 3 : 1;
-  const negMark = hostTag === "CAT" ? -1 : 0;
-  const secStats = {};
-
-  const qRowsHtml = qs.map((q, idx) => {
-    const secKey = String(q.section || "GENERAL").toUpperCase();
-    if (!secStats[secKey]) secStats[secKey] = { score: 0, max: 0, c: 0, w: 0, u: 0 };
-    secStats[secKey].max += posMark;
-
-    const isTita = !q.options || q.options.length === 0 || q.q_type === "SA_NUMERIC";
-    const badgeText = isTita ? `TITA (+${posMark} / 0)` : `MCQ (+${posMark} / ${negMark})`;
-    const userAns = answers[q.id];
-    const hasAns = userAns !== undefined && String(userAns).trim() !== "";
-    let statusLabel = "Unattempted (0 Marks)";
-    let statusColor = "#64748b";
-    let userDisplay = "(No response submitted)";
-
-    if (hasAns) {
-      if (isTita) {
-        userDisplay = String(userAns).trim();
-        const isRight = userDisplay.toLowerCase() === String(q.answer).trim().toLowerCase();
-        if (isRight) {
-          correct++; netScore += posMark; secStats[secKey].score += posMark; secStats[secKey].c++;
-          statusLabel = `Correct (+${posMark} Marks)`; statusColor = "#059669";
-        } else {
-          wrong++; secStats[secKey].w++;
-          statusLabel = "Incorrect TITA (0 Marks — Zero Penalty)"; statusColor = "#d97706";
-        }
-      } else {
-        const uIdx = Number(userAns);
-        userDisplay = `(${String.fromCharCode(65 + uIdx)}) ${q.options[uIdx] ?? userAns}`;
-        if (uIdx === Number(q.answer)) {
-          correct++; netScore += posMark; secStats[secKey].score += posMark; secStats[secKey].c++;
-          statusLabel = `Correct (+${posMark} Marks)`; statusColor = "#059669";
-        } else {
-          wrong++; netScore += negMark; secStats[secKey].score += negMark; secStats[secKey].w++;
-          statusLabel = `Incorrect (${negMark} Mark Negative Penalty)`; statusColor = "#dc2626";
-        }
-      }
-    } else {
-      skipped++; secStats[secKey].u++;
-    }
-
-    const officialAns = isTita
-      ? String(q.answer)
-      : `(${String.fromCharCode(65 + Number(q.answer))}) ${q.options[Number(q.answer)] ?? q.answer}`;
-
-    return `
-      <div style="border:1px solid #cbd5e1; border-radius:8px; padding:11px 14px; margin-bottom:10px; page-break-inside:avoid;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">
-          <strong style="font-size:12px; color:#1e1b4b;">Question ${idx + 1} of ${qs.length} &bull; ${window.cleanMathText(q.section || "")} (${window.cleanMathText(q.topic || "")})</strong>
-          <span style="font-size:11px; font-weight:700; color:${statusColor};">${badgeText} &bull; ${statusLabel}</span>
-        </div>
-        <div style="font-size:12px; color:#0f172a; margin-bottom:7px; white-space:pre-line;">${window.cleanMathText(q.prompt || q.stem || "")}</div>
-        <div style="font-size:11px; background:#f8fafc; padding:5px 10px; border-radius:6px; margin-bottom:4px;">
-          <strong>Your Submitted Response:</strong> <span style="color:${statusColor}; font-weight:600;">${window.cleanMathText(userDisplay)}</span>
-        </div>
-        <div style="font-size:11px; background:#ecfdf5; padding:5px 10px; border-radius:6px; color:#065f46;">
-          <strong>Official Answer:</strong> ${window.cleanMathText(officialAns)}<br/>
-          <strong>Solution:</strong> ${window.cleanMathText(q.explanation || "")}
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  const secStripHtml = Object.entries(secStats).map(([sec, st]) =>
-    `<span style="display:inline-block; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:3px 8px; margin-right:6px; font-size:10px;">
-      <strong>${sec}:</strong> ${st.score}/${st.max} (${st.c}C/${st.w}W/${st.u}U)
-    </span>`
-  ).join("");
-
-  const maxScore = qs.length * posMark;
-  const attempted = correct + wrong;
-  const accPct = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : "0.0";
-  const totalMins = window.MOCK_PAPER_TYPE === "FULL_DIAGNOSTIC" ? 120 : 40;
-  const elapsedSecs = Math.max(1, (totalMins * 60) - (window.MOCK_TIMER_SECONDS || 0));
-  const paceSec = (elapsedSecs / Math.max(1, qs.length)).toFixed(1);
-  const paceVerdict = elapsedSecs < qs.length * 15 ? "Rushed (High Risk of Operational Slips)" : (elapsedSecs <= totalMins * 60 ? "Balanced Exam Pacing" : "Over-Time");
-
-  let printRoot = document.getElementById("official-print-marksheet");
-  if (!printRoot) {
-    printRoot = document.createElement("div");
-    printRoot.id = "official-print-marksheet";
-    document.body.appendChild(printRoot);
-  }
-
-  printRoot.innerHTML = `
-    <div style="font-family: 'Segoe UI', Arial, sans-serif; color:#0f172a; padding:14px;">
-      <div style="border-bottom:2px solid #1e1b4b; padding-bottom:10px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:flex-end;">
-        <div>
-          <div style="font-size:10px; font-weight:700; letter-spacing:1px; color:#4338ca; text-transform:uppercase;">GOALisB ${hostTag} Evaluation Engine</div>
-          <h1 style="font-size:18px; font-weight:800; margin:2px 0; color:#0f172a;">OFFICIAL ${hostTag} DIAGNOSTIC MARKSHEET</h1>
-          <div style="font-size:11px; color:#334155; margin-bottom:6px;">
-            <strong>Candidate:</strong> ${candidateName} &nbsp;|&nbsp;
-            <strong>Assessment Serial ID:</strong> <span style="font-family:monospace; font-weight:700; color:#1e1b4b;">${serialId}</span> &nbsp;|&nbsp;
-            <strong>Date:</strong> ${dateStr}
-          </div>
-          <div>${secStripHtml}</div>
-        </div>
-        <div style="text-align:right; font-size:11px;">
-          <div><strong>SCORE AWARDED:</strong> <span style="font-size:15px; font-weight:800; color:#1e1b4b;">${netScore} / ${maxScore}</span></div>
-          <div><strong>ACCURACY:</strong> ${accPct}% (${correct}C / ${wrong}W / ${skipped}U)</div>
-          <div><strong>PACE PER Q:</strong> ${paceSec}s/Q &bull; <strong>VERDICT:</strong> ${paceVerdict}</div>
-        </div>
-      </div>
-      ${qRowsHtml}
-    </div>
-  `;
-
-  const origTitle = document.title;
-  document.title = `${hostTag}_Marksheet_${isoDate}_${serialId}_${safeCand}`;
-  window.print();
-  setTimeout(() => { document.title = origTitle; }, 1000);
-};

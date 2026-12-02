@@ -666,7 +666,7 @@ from app.db_engine import (
 )
 from app.import_ncert_bank import import_from_previous_projects
 
-seed_initial_databank()
+import threading as _th; _th.Thread(target=seed_initial_databank, daemon=True).start()
 import_from_previous_projects()
 
 class EvaluationRequest(BaseModel):
@@ -2029,14 +2029,18 @@ def api_get_pyq(exam: str = "ALL", year: str = "ALL"):
     return {"count": len(items), "questions": items, "db": db_backend_info()}
 
 @app.on_event("startup")
-def on_startup_seed_cat_2026():
-    try:
-        from app.db_engine import engine
-        from app.seed_cat_postgres import seed_cat_2026_postgres
-        seed_cat_2026_postgres(engine)
-    except Exception as e:
-        print("CAT 2026 seed warning:", e)
+def _nonblocking_startup():
+    import threading
+    def _bg_seed():
 
+        try:
+            from app.db_engine import engine
+            from app.seed_cat_postgres import seed_cat_2026_postgres
+            seed_cat_2026_postgres(engine)
+        except Exception as e:
+            print("CAT 2026 seed warning:", e)
+
+    threading.Thread(target=_bg_seed, daemon=True).start()
 # --- POSTGRADUATE PYQ & CHAPTER-BOOK INGESTION / FILTER ENDPOINTS ---
 @app.get("/api/questions/catalog")
 async def api_questions_catalog(source_type: str = "", chapter: str = "", section: str = "", limit: int = 100):

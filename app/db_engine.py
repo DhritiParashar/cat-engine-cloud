@@ -417,9 +417,9 @@ Base.metadata.create_all(bind=engine)
 # Safely migrate existing ipm_users table in Neon PostgreSQL to add phone, plan_tier & verified flags
 with engine.begin() as conn:
     for ddl in [
-        "ALTER TABLE ipm_users ADD COLUMN IF NOT EXISTS phone VARCHAR(30) DEFAULT ''",
-        "ALTER TABLE ipm_users ADD COLUMN IF NOT EXISTS plan_tier VARCHAR(20) DEFAULT 'FREE'",
-        "ALTER TABLE ipm_users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT TRUE"
+        "ALTER TABLE ipm_users ADD COLUMN phone VARCHAR(30) DEFAULT ''",
+        "ALTER TABLE ipm_users ADD COLUMN plan_tier VARCHAR(20) DEFAULT 'FREE'",
+        "ALTER TABLE ipm_users ADD COLUMN is_verified BOOLEAN DEFAULT TRUE"
     ]:
         try:
             conn.execute(text(ddl))
@@ -533,8 +533,8 @@ Base.metadata.create_all(bind=engine)
 
 with engine.begin() as conn:
     for ddl in [
-        "ALTER TABLE ipm_users ADD COLUMN IF NOT EXISTS pro_expires_at TIMESTAMP NULL",
-        "ALTER TABLE ipm_users ADD COLUMN IF NOT EXISTS voucher_code VARCHAR(60) DEFAULT ''"
+        "ALTER TABLE ipm_users ADD COLUMN pro_expires_at TIMESTAMP NULL",
+        "ALTER TABLE ipm_users ADD COLUMN voucher_code VARCHAR(60) DEFAULT ''"
     ]:
         try:
             conn.execute(text(ddl))
@@ -636,12 +636,12 @@ def create_beta_voucher(code: str, label: str, valid_days: int = 14, max_uses: i
 
 with engine.begin() as conn:
     for ddl in [
-        "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS source_tag VARCHAR(50) DEFAULT 'IPM_CORE'",
-        "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS trap_note TEXT DEFAULT ''",
+        "ALTER TABLE ipm_questions ADD COLUMN source_tag VARCHAR(50) DEFAULT 'IPM_CORE'",
+        "ALTER TABLE ipm_questions ADD COLUMN trap_note TEXT DEFAULT ''",
         "ALTER TABLE ipm_questions ALTER COLUMN difficulty TYPE VARCHAR(80)",
-        "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS is_pyq BOOLEAN DEFAULT FALSE",
-        "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS pyq_year VARCHAR(10) DEFAULT ''",
-        "ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS pyq_exam VARCHAR(80) DEFAULT ''"
+        "ALTER TABLE ipm_questions ADD COLUMN is_pyq BOOLEAN DEFAULT FALSE",
+        "ALTER TABLE ipm_questions ADD COLUMN pyq_year VARCHAR(10) DEFAULT ''",
+        "ALTER TABLE ipm_questions ADD COLUMN pyq_exam VARCHAR(80) DEFAULT ''"
     ]:
         try:
             conn.execute(text(ddl))
@@ -746,9 +746,18 @@ def seed_full_pyq_archive_to_postgres():
 
     with engine.begin() as conn:
         for q_code, tags, sec, qtype, topic, prompt, opts, ans, exp, yr, ex_name in pyq_records:
-            conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS pyq_exam VARCHAR(120)"))
-            conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS is_pyq BOOLEAN DEFAULT FALSE"))
-            conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN IF NOT EXISTS q_code VARCHAR(120)"))
+            try:
+                conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN pyq_exam VARCHAR(120)"))
+            except Exception:
+                pass
+            try:
+                conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN is_pyq BOOLEAN DEFAULT FALSE"))
+            except Exception:
+                pass
+            try:
+                conn.execute(text("ALTER TABLE ipm_questions ADD COLUMN q_code VARCHAR(120)"))
+            except Exception:
+                pass
             conn.execute(text("""
                 INSERT INTO ipm_questions (q_code, source_tag, section, topic, exam_tags, q_type, difficulty, prompt, options_json, answer, explanation, is_pyq, pyq_year, pyq_exam)
                 VALUES (:qc, 'PYQ_2022_2026', :sec, :top, :tags, :qt, 'Medium-Hard', :pr, :opts, :ans, :exp, TRUE, :yr, :ex)
@@ -1302,9 +1311,9 @@ def _build_safe_student_profile(db, user) -> dict:
     is_verified = True
     try:
         for ddl in [
-            "ALTER TABLE ipm_users ADD COLUMN IF NOT EXISTS phone VARCHAR(30) DEFAULT ''",
-            "ALTER TABLE ipm_users ADD COLUMN IF NOT EXISTS plan_tier VARCHAR(20) DEFAULT 'FREE'",
-            "ALTER TABLE ipm_users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT TRUE"
+            "ALTER TABLE ipm_users ADD COLUMN phone VARCHAR(30) DEFAULT ''",
+            "ALTER TABLE ipm_users ADD COLUMN plan_tier VARCHAR(20) DEFAULT 'FREE'",
+            "ALTER TABLE ipm_users ADD COLUMN is_verified BOOLEAN DEFAULT TRUE"
         ]:
             db.execute(text(ddl))
         db.commit()
@@ -1360,6 +1369,11 @@ def _dispatch_otp_email_https(to_email: str, full_name: str, otp_code: str, purp
     resend_key = os.environ.get("RESEND_API_KEY", "").strip()
     sender_email = os.environ.get("OTP_SENDER_EMAIL", "contact@goalisb.com").strip()
     sender_name = os.environ.get("OTP_SENDER_NAME", "GOALisB").strip()
+    if not brevo_key and not resend_key:
+        # LOCAL_DEV_OTP_FALLBACK
+        print(f"[LOCAL DEV OTP] Email={to_email} | OTP_CODE={otp_code}", flush=True)
+        return True, "local_dev_fallback"
+
 
     ref_tag = f" [Ref #{ref_id}]" if ref_id else ""
     subject = f"GOALisB Verification Code: {otp_code} ({purpose}){ref_tag}"
@@ -1450,7 +1464,7 @@ def initiate_registration_otp(full_name: str, email: str, phone: str, password: 
             }
 
         try:
-            db.execute(text("ALTER TABLE ipm_users ADD COLUMN IF NOT EXISTS phone VARCHAR(30) DEFAULT ''"))
+            db.execute(text("ALTER TABLE ipm_users ADD COLUMN phone VARCHAR(30) DEFAULT ''"))
             db.commit()
             existing_phone = db.execute(text("SELECT id FROM ipm_users WHERE phone = :p AND phone <> ''"), {"p": clean_phone}).fetchone()
             if existing_phone:
@@ -1496,16 +1510,10 @@ def initiate_registration_otp(full_name: str, email: str, phone: str, password: 
             return {"ok": False, "error": f"Email OTP dispatch failed ({provider_info})"}
 
         remaining = max(60, int(OTP_VALIDITY_SECONDS - _otp_age_seconds(ch)))
-        return {
-            "ok": True,
-            "challenge_id": ch.id,
-            "ref_id": ch.id,
-            "expires_in": remaining,
-            "reused_same_otp": reused,
-            "email": clean_email,
-            "phone": clean_phone,
-            "email_only": True
-        }
+        res_payload = {"ok": True, "challenge_id": ch.id, "ref_id": ch.id, "expires_in": remaining, "reused_same_otp": reused, "email": clean_email, "phone": clean_phone, "email_only": True}
+        if provider_info == "local_dev_fallback":
+            res_payload["demo_email_otp"] = ch.email_otp
+        return res_payload
     except Exception as exc:
         db.rollback()
         return {"ok": False, "error": f"OTP Init Error: {exc}"}
@@ -1536,14 +1544,10 @@ def resend_otp_challenge(challenge_id: int, purpose: str = "Account Registration
             return {"ok": False, "error": f"Resend failed ({provider_info})"}
 
         remaining = max(60, int(OTP_VALIDITY_SECONDS - _otp_age_seconds(ch)))
-        return {
-            "ok": True,
-            "challenge_id": ch.id,
-            "ref_id": ch.id,
-            "reused_same_otp": reused,
-            "expires_in": remaining,
-            "email": ch.email
-        }
+        res_payload = {"ok": True, "challenge_id": ch.id, "ref_id": ch.id, "reused_same_otp": reused, "expires_in": remaining, "email": ch.email}
+        if provider_info == "local_dev_fallback":
+            res_payload["demo_email_otp"] = ch.email_otp
+        return res_payload
     except Exception as exc:
         db.rollback()
         return {"ok": False, "error": f"Resend OTP Error: {exc}"}
@@ -1638,7 +1642,11 @@ def initiate_password_reset_otp(email: str) -> dict:
         if not sent:
             return {"ok": False, "error": f"Recovery email failed ({provider_info})"}
         remaining = max(60, int(OTP_VALIDITY_SECONDS - _otp_age_seconds(ch)))
-        return {"ok": True, "challenge_id": ch.id, "ref_id": ch.id, "reused_same_otp": reused, "expires_in": remaining, "email": clean_email}
+        res_payload = {"ok": True, "challenge_id": ch.id, "ref_id": ch.id, "reused_same_otp": reused, "expires_in": remaining, "email": clean_email}
+        if provider_info == "local_dev_fallback":
+            res_payload["demo_email_otp"] = ch.email_otp
+            res_payload["demo_reset_otp"] = ch.email_otp
+        return res_payload
     except Exception as exc:
         db.rollback()
         return {"ok": False, "error": f"Reset OTP Error: {exc}"}

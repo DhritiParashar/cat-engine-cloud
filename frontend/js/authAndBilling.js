@@ -789,6 +789,7 @@ window.handleRegStep1 = async function () {
       banner.innerHTML = `6-digit verification OTP sent to <u>${email}</u> (Ref #${data.ref_id || data.challenge_id}).` +
         (data.demo_email_otp ? ` <span class="text-amber-300">Sandbox OTP: <strong>${data.demo_email_otp}</strong></span>` : "");
     }
+    if (data.demo_email_otp) { const otpIn = document.getElementById("reg-email-otp"); if (otpIn) otpIn.value = data.demo_email_otp; }
     if (msg) msg.textContent = "";
   } catch (err) {
     if (msg) {
@@ -797,3 +798,73 @@ window.handleRegStep1 = async function () {
     }
   }
 };
+
+
+// ============================================================================
+// AUTHORITATIVE EXIT / LOGOUT FIX (CLEARS ALL PROFILE KEYS & FORCES LOGIN GATE)
+// ============================================================================
+window.logoutStudent = function (e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+  const tok = localStorage.getItem("ipm_auth_token") || "";
+  if (tok) {
+    try {
+      fetch("/api/auth/logout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: tok }),
+        keepalive: true
+      }).catch(() => {});
+    } catch (_) {}
+  }
+  try {
+    [
+      "ipm_auth_token", "ipm_user_profile", "ipm_user",
+      "goalisb_postgrad_profile_v1", "ipm_demo_usage", "cat_user_profile"
+    ].forEach(k => localStorage.removeItem(k));
+    localStorage.clear();
+    sessionStorage.clear();
+  } catch (_) {}
+  window.IPM_USER = null;
+  window.location.replace(window.location.pathname + "?logged_out=1");
+};
+
+// Capture-phase interceptor before any other listener: any Exit / Logout click logs out immediately
+window.addEventListener("click", function (e) {
+  const btn = e.target && e.target.closest("button, a");
+  if (!btn) return;
+  const label = (btn.textContent || "").trim();
+  if (/^(Exit\s*\/\s*Logout|Logout\s*\/\s*Exit|Logout|Exit)$/i.test(label) ||
+      (btn.id === "auth-header-btn" && /Logout|Exit/i.test(label))) {
+    window.logoutStudent(e);
+  }
+}, true);
+
+// If URL has ?logged_out=1, force-open the login gate and remove any boot-hiding style tags
+(function enforceLoggedOutGateOnLoad() {
+  if (!window.location.search.includes("logged_out=1")) return;
+  const openGate = () => {
+    ["pg-boot-auth-gate", "pg-boot-auth-gate-style", "pg-hide-gate-style"].forEach(id => {
+      const s = document.getElementById(id);
+      if (s) s.remove();
+    });
+    const gate = document.getElementById("login-dashboard-gate") || document.getElementById("auth-modal");
+    if (gate) {
+      gate.classList.remove("hidden");
+      gate.removeAttribute("hidden");
+      gate.style.setProperty("display", "flex", "important");
+      gate.style.setProperty("opacity", "1", "important");
+      gate.style.setProperty("visibility", "visible", "important");
+      gate.style.setProperty("pointer-events", "auto", "important");
+      gate.style.setProperty("z-index", "99999", "important");
+    }
+    try {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } catch (_) {}
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", openGate);
+  } else {
+    openGate();
+  }
+  setTimeout(openGate, 150);
+})();

@@ -1484,221 +1484,279 @@
   };
 
   function launchCatProctoredRunner(triggerBtn) {
-    const modeKey = resolveActiveCatMode();
-    let totalQs = 66, totalMins = 120;
-    const txt = triggerBtn ? triggerBtn.textContent : "";
-    const qm = txt.match(/(\d+)\s*Qs/i);
-    const mm = txt.match(/(\d+)\s*Mins/i);
-    if (qm) totalQs = Number(qm[1]);
-    if (mm) totalMins = Number(mm[1]);
+const modeKey = resolveActiveCatMode();
+let totalQs = 66, totalMins = 120;
+const txt = triggerBtn ? triggerBtn.textContent : "";
+const qm = txt.match(/(\d+)\s*Qs/i);
+const mm = txt.match(/(\d+)\s*Mins/i);
+if (qm) totalQs = Number(qm[1]);
+if (mm) totalMins = Number(mm[1]);
 
-    const paper = buildPaper(totalQs, harvestQuestions());
-    const timeAllocatedSec = totalMins * 60;
-    const startedAt = Date.now();
+const paper = buildPaper(totalQs, harvestQuestions());
+const timeAllocatedSec = totalMins * 60;
+const startedAt = Date.now();
+const answers = new Array(paper.length).fill(-1);
+const qLatencySec = new Array(paper.length).fill(0);
+let currIdx = 0;
+let secsLeft = timeAllocatedSec;
+let currQStart = Date.now();
 
-    const stage = document.getElementById("cat-mock-stage") || document.getElementById("main-workspace");
-    if (!stage) return;
-    let runner = document.getElementById("universalProctoredExamRunner");
-    if (!runner) {
-      runner = document.createElement("div");
-      runner.id = "universalProctoredExamRunner";
-    }
-    stage.insertAdjacentElement("afterend", runner);
+const headerEl = document.querySelector("header");
+if (headerEl) headerEl.style.display = "none";
 
-    let secsLeft = timeAllocatedSec;
-    if (window._univProctoredTimer) clearInterval(window._univProctoredTimer);
+let overlay = document.getElementById("universalProctoredExamRunner");
+if (!overlay) {
+  overlay = document.createElement("div");
+  overlay.id = "universalProctoredExamRunner";
+  document.body.appendChild(overlay);
+}
 
-    runner.className = "mt-5 p-6 rounded-2xl bg-slate-900 border-2 border-indigo-500 shadow-2xl space-y-5 text-xs";
-    runner.innerHTML = `
-      <div class="sticky top-2 z-30 p-3.5 rounded-xl bg-slate-950/95 border border-slate-700 flex flex-wrap items-center justify-between gap-3 shadow-lg">
-        <div>
-          <span class="px-2.5 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] uppercase">ACTIVE PROCTORED EXAM SESSION (${paper.length} QUESTIONS)</span>
-          <h3 class="text-base sm:text-lg font-black text-white mt-1">${modeKey} Proctored Simulation (${paper.length} Qs &bull; ${totalMins} Mins Allocated)</h3>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="univProctoredClock" class="px-3.5 py-1.5 rounded-xl bg-amber-950 border border-amber-500 text-amber-300 font-mono font-black text-sm">${totalMins}:00</span>
-          <button type="button" id="univResetPaperBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold cursor-pointer">&#8634; Reset Paper</button>
-          <button type="button" id="univExitPaperBtn" class="px-3.5 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-600 border border-rose-500 text-white font-extrabold cursor-pointer">&#10005; Exit Without Submission</button>
-          <button type="button" id="univTopSubmitPaperBtn" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-400 text-white font-extrabold shadow-md cursor-pointer">&#9989; Submit Mock &amp; Sync Tab 7</button>
-        </div>
+if (window._univProctoredTimer) clearInterval(window._univProctoredTimer);
+
+const fmtClock = (s) => {
+  const sec = Math.max(0, Math.floor(s));
+  return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+};
+
+const recordCurrentLatency = () => {
+  const delta = Math.max(0, Math.round((Date.now() - currQStart) / 1000));
+  qLatencySec[currIdx] += delta;
+  currQStart = Date.now();
+};
+
+const cleanupOverlay = () => {
+  clearInterval(window._univProctoredTimer);
+  if (headerEl) headerEl.style.display = "";
+  overlay.remove();
+};
+
+const handleSubmit = () => {
+  recordCurrentLatency();
+  cleanupOverlay();
+  const timeTakenSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+  const pacePerQ = (timeTakenSec / paper.length).toFixed(1);
+  const pacingVerdict = Number(pacePerQ) < 15 ? "Rushed (High Risk of Operational Slips)" : "Balanced Exam Pacing";
+
+  let correct = 0, wrong = 0, unattempted = 0;
+  const secStats = {};
+  const breakdown = paper.map((it, idx) => {
+    const uIdx = answers[idx];
+    const isUnatt = uIdx < 0;
+    const isRight = uIdx === it.ans;
+    let delta = 0;
+    if (isUnatt) unattempted++;
+    else if (isRight) { correct++; delta = 3; }
+    else { wrong++; delta = it.isTita ? 0 : -1; }
+
+    if (!secStats[it.sec]) secStats[it.sec] = { section: it.sec, qs: 0, correct: 0, wrong: 0, unattempted: 0, marks: 0, maxMarks: 0 };
+    secStats[it.sec].qs++;
+    secStats[it.sec].maxMarks += 3;
+    secStats[it.sec].marks += delta;
+    if (isUnatt) secStats[it.sec].unattempted++;
+    else if (isRight) secStats[it.sec].correct++;
+    else secStats[it.sec].wrong++;
+
+    return {
+      qNo: idx + 1,
+      sec: it.sec,
+      scheme: it.scheme,
+      q: String(it.q).slice(0, 260),
+      userChoice: uIdx >= 0 ? String(it.opts[uIdx]).slice(0, 140) : "",
+      correctChoice: String(it.opts[it.ans]).slice(0, 140),
+      isCorrect: isRight,
+      isUnattempted: isUnatt,
+      marksDelta: delta,
+      latencySec: qLatencySec[idx],
+      rationale: String(it.rationale || "").slice(0, 220)
+    };
+  });
+
+  const sList = Object.values(secStats);
+  const scaled = Math.max(0, Math.max(0, sList[0] ? sList[0].marks : 0) + Math.max(0, sList[1] ? sList[1].marks : 0) + Math.max(0, sList[2] ? sList[2].marks : 0));
+  const maxScale = totalQs === 75 ? 75 : 198;
+  const accuracy = Math.round((correct / paper.length) * 100);
+  const serialId = window.buildSystematicSerialId("CAT", modeKey, false, "");
+
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem("ipm_mock_history_v1") || "[]"); } catch (_) { hist = []; }
+  if (!Array.isArray(hist)) hist = [];
+
+  const entry = {
+    serialId,
+    mode: modeKey,
+    modeKey: modeKey,
+    isProctored: true,
+    isSectional: false,
+    blueprint: `Full ${modeKey} Official Simulation (${paper.length} Qs)`,
+    score: scaled,
+    maxScore: maxScale,
+    accuracy,
+    s1: Math.max(0, sList[0] ? sList[0].marks : 0),
+    s2: Math.max(0, sList[1] ? sList[1].marks : 0),
+    s3: Math.max(0, sList[2] ? sList[2].marks : 0),
+    totalQs: paper.length,
+    correct,
+    wrong,
+    unattempted,
+    timeAllocatedStr: formatDuration(timeAllocatedSec),
+    timeTakenStr: formatDuration(timeTakenSec),
+    pacePerQ,
+    pacingVerdict,
+    sectionSummary: sList,
+    breakdown,
+    date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" }),
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  };
+
+  hist.unshift(entry);
+  try {
+    localStorage.setItem("ipm_mock_history_v1", JSON.stringify(hist));
+  } catch (_) {
+    localStorage.setItem("ipm_mock_history_v1", JSON.stringify(hist.map((it, i) => i === 0 ? it : { ...it, breakdown: [] })));
+  }
+
+  if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
+  if (typeof window.renderStreamlinedTab4 === "function") window.renderStreamlinedTab4();
+
+  const newStage = document.getElementById("cat-mock-stage");
+  if (newStage) {
+    const banner = document.createElement("div");
+    banner.className = "mt-4 p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-500 flex flex-wrap items-center justify-between gap-3 text-xs";
+    banner.innerHTML = `
+      <div>
+        <div class="font-extrabold uppercase text-emerald-700">Proctored Mock Saved &bull; ${serialId}</div>
+        <div class="text-xl font-black text-slate-900 mt-0.5">Score Awarded: ${scaled} / ${maxScale} (${accuracy}% Accuracy &bull; ${correct}C / ${wrong}W / ${unattempted}U)</div>
+        <div class="text-slate-600 mt-0.5">Time Allocated: <strong>${entry.timeAllocatedStr}</strong> &bull; Time Taken: <strong>${entry.timeTakenStr}</strong> &bull; Pace: <strong>${pacePerQ}s/Q</strong></div>
       </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-9 space-y-4">
-          ${paper.map((item, idx) => `
-            <div id="univ_q_card_${idx}" class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5 scroll-mt-24">
-              <div class="flex flex-wrap justify-between text-[11px] font-bold text-indigo-400">
-                <span>Question ${idx + 1} of ${paper.length} &bull; ${item.scheme}</span>
-                <span>${item.sec}</span>
-              </div>
-              <div class="text-sm font-semibold text-white">${item.q}</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                ${item.opts.map((opt, oIdx) => `
-                  <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-800 hover:border-indigo-500 cursor-pointer">
-                    <input type="radio" name="univ_q_${idx}" value="${oIdx}" data-qidx="${idx}" class="univ-q-radio accent-indigo-600">
-                    <span class="text-slate-200">${opt}</span>
-                  </label>
-                `).join("")}
-              </div>
-            </div>
-          `).join("")}
-        </div>
-        <div class="lg:col-span-3 sticky top-24 p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-white uppercase tracking-wider text-[11px]">Question Palette (${paper.length} Qs)</span>
-            <span id="univAnsweredCounter" class="text-[11px] font-mono font-bold text-emerald-400">0 / ${paper.length}</span>
-          </div>
-          <div class="grid grid-cols-6 gap-1.5 max-h-96 overflow-y-auto pr-1">
-            ${paper.map((_, idx) => `<button type="button" id="univ_pal_${idx}" onclick="document.getElementById('univ_q_card_${idx}').scrollIntoView({behavior:'smooth',block:'start'})" class="py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 font-mono text-[11px] font-bold cursor-pointer">${idx + 1}</button>`).join("")}
-          </div>
-        </div>
-      </div>
-
-      <div class="flex justify-end pt-2">
-        <button type="button" id="univSubmitPaperBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg cursor-pointer">&#9989; Submit Proctored Mock (${paper.length} Qs) &amp; Sync Forecaster</button>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="window.downloadMbaMockMarksheetAndScript('${serialId}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold cursor-pointer">&#11015; Marksheet &amp; Script</button>
+        <button type="button" onclick="window.syncSpecificMbaMockToTab7('${serialId}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold cursor-pointer">Sync Tab 7 &rarr;</button>
       </div>
     `;
-
-    runner.querySelectorAll(".univ-q-radio").forEach(r => {
-      r.addEventListener("change", function () {
-        const pal = document.getElementById(`univ_pal_${this.dataset.qidx}`);
-        if (pal) pal.className = "py-1.5 rounded-lg bg-emerald-600 text-white font-mono text-[11px] font-extrabold cursor-pointer";
-        const cnt = document.getElementById("univAnsweredCounter");
-        if (cnt) cnt.textContent = `${runner.querySelectorAll(".univ-q-radio:checked").length} / ${paper.length}`;
-      });
-    });
-
-    window._univProctoredTimer = setInterval(() => {
-      secsLeft = Math.max(0, secsLeft - 1);
-      const el = document.getElementById("univProctoredClock");
-      if (el) el.textContent = `${String(Math.floor(secsLeft / 60)).padStart(2, "0")}:${String(secsLeft % 60).padStart(2, "0")}`;
-    }, 1000);
-
-    document.getElementById("univResetPaperBtn").onclick = () => {
-      runner.querySelectorAll("input[type='radio']").forEach(r => { r.checked = false; });
-      paper.forEach((_, i) => {
-        const pal = document.getElementById(`univ_pal_${i}`);
-        if (pal) pal.className = "py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 font-mono text-[11px] font-bold cursor-pointer";
-      });
-      const cnt = document.getElementById("univAnsweredCounter");
-      if (cnt) cnt.textContent = `0 / ${paper.length}`;
-      secsLeft = timeAllocatedSec;
-    };
-
-    document.getElementById("univExitPaperBtn").onclick = () => { clearInterval(window._univProctoredTimer); runner.remove(); };
-
-    const handleSubmit = () => {
-      clearInterval(window._univProctoredTimer);
-      const timeTakenSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
-      const pacePerQ = (timeTakenSec / paper.length).toFixed(1);
-      const pacingVerdict = Number(pacePerQ) < 15 ? "Rushed (High Risk of Operational Slips)" : "Balanced Exam Pacing";
-
-      let correct = 0, wrong = 0, unattempted = 0, rawMarks = 0;
-      const secStats = {};
-      const breakdown = paper.map((it, idx) => {
-        const sel = runner.querySelector(`input[name="univ_q_${idx}"]:checked`);
-        const uIdx = sel ? Number(sel.value) : -1;
-        const isUnatt = uIdx < 0;
-        const isRight = uIdx === it.ans;
-        let delta = 0;
-        if (isUnatt) unattempted++;
-        else if (isRight) { correct++; delta = 3; }
-        else { wrong++; delta = it.isTita ? 0 : -1; }
-        rawMarks += delta;
-
-        if (!secStats[it.sec]) secStats[it.sec] = { section: it.sec, qs: 0, correct: 0, wrong: 0, unattempted: 0, marks: 0, maxMarks: 0 };
-        secStats[it.sec].qs++;
-        secStats[it.sec].maxMarks += 3;
-        secStats[it.sec].marks += delta;
-        if (isUnatt) secStats[it.sec].unattempted++;
-        else if (isRight) secStats[it.sec].correct++;
-        else secStats[it.sec].wrong++;
-
-        return {
-          qNo: idx + 1,
-          sec: it.sec,
-          scheme: it.scheme,
-          q: String(it.q).slice(0, 260),
-          userChoice: uIdx >= 0 ? String(it.opts[uIdx]).slice(0, 140) : "",
-          correctChoice: String(it.opts[it.ans]).slice(0, 140),
-          isCorrect: isRight,
-          isUnattempted: isUnatt,
-          marksDelta: delta,
-          rationale: String(it.rationale || "").slice(0, 220)
-        };
-      });
-
-      const scaled = Math.max(0, Math.max(0, sList[0] ? sList[0].marks : 0) + Math.max(0, sList[1] ? sList[1].marks : 0) + Math.max(0, sList[2] ? sList[2].marks : 0));
-      const maxScale = totalQs === 75 ? 75 : 198;
-      const accuracy = Math.round((correct / paper.length) * 100);
-      const serialId = window.buildSystematicSerialId("CAT", modeKey, false, "");
-
-      let hist = [];
-      try { hist = JSON.parse(localStorage.getItem("ipm_mock_history_v1") || "[]"); } catch (_) { hist = []; }
-      if (!Array.isArray(hist)) hist = [];
-
-      const sList = Object.values(secStats);
-      const entry = {
-        serialId,
-        mode: modeKey,
-        modeKey: modeKey,
-        isProctored: true,
-        isSectional: false,
-        blueprint: `Full ${modeKey} Official Simulation (${paper.length} Qs)`,
-        score: scaled,
-        maxScore: maxScale,
-        accuracy,
-        s1: Math.max(0, sList[0] ? sList[0].marks : 0),
-        s2: Math.max(0, sList[1] ? sList[1].marks : 0),
-        s3: Math.max(0, sList[2] ? sList[2].marks : 0),
-        totalQs: paper.length,
-        correct,
-        wrong,
-        unattempted,
-        timeAllocatedStr: formatDuration(timeAllocatedSec),
-        timeTakenStr: formatDuration(timeTakenSec),
-        pacePerQ,
-        pacingVerdict,
-        sectionSummary: sList,
-        breakdown,
-        date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" }),
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      };
-
-      hist.unshift(entry);
-      try {
-        localStorage.setItem("ipm_mock_history_v1", JSON.stringify(hist));
-      } catch (_) {
-        localStorage.setItem("ipm_mock_history_v1", JSON.stringify(hist.map((it, i) => i === 0 ? it : { ...it, breakdown: [] })));
-      }
-
-      if (typeof window.renderCleanHeader === "function") window.renderCleanHeader();
-      if (typeof window.renderStreamlinedTab4 === "function") window.renderStreamlinedTab4();
-
-      // Re-mount summary banner after Tab 4 re-render so user sees immediate confirmation
-      const newStage = document.getElementById("cat-mock-stage");
-      if (newStage) {
-        const banner = document.createElement("div");
-        banner.className = "mt-4 p-5 rounded-2xl bg-emerald-950/60 border border-emerald-500 flex flex-wrap items-center justify-between gap-3 text-xs";
-        banner.innerHTML = `
-          <div>
-            <div class="font-extrabold uppercase text-emerald-400">Proctored Mock Saved &bull; ${serialId}</div>
-            <div class="text-xl font-black text-white mt-0.5">Score Awarded: ${scaled} / ${maxScale} (${accuracy}% Accuracy &bull; ${correct}C / ${wrong}W / ${unattempted}U)</div>
-            <div class="text-slate-300 mt-0.5">Time Allocated: <strong>${entry.timeAllocatedStr}</strong> &bull; Time Taken: <strong>${entry.timeTakenStr}</strong> &bull; Pace: <strong>${pacePerQ}s/Q</strong></div>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="window.downloadMbaMockMarksheetAndScript('${serialId}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-500 text-white font-extrabold cursor-pointer">&#11015; Marksheet &amp; Script</button>
-            <button type="button" onclick="window.syncSpecificMbaMockToTab7('${serialId}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold cursor-pointer">Sync Tab 7 &rarr;</button>
-          </div>
-        `;
-        newStage.insertAdjacentElement("afterend", banner);
-      }
-    };
-
-    document.getElementById("univSubmitPaperBtn").onclick = handleSubmit;
-    document.getElementById("univTopSubmitPaperBtn").onclick = handleSubmit;
-    runner.scrollIntoView({ behavior: "smooth", block: "start" });
+    newStage.insertAdjacentElement("afterend", banner);
   }
+};
+
+const renderSingleQuestion = () => {
+  const item = paper[currIdx];
+  const answeredCount = answers.filter(a => a >= 0).length;
+  const curLat = qLatencySec[currIdx] + Math.max(0, Math.round((Date.now() - currQStart) / 1000));
+  const letters = ["A", "B", "C", "D", "E"];
+
+  overlay.className = "fixed inset-0 z-50 bg-slate-100/95 overflow-y-auto flex items-center justify-center p-4 sm:p-6";
+  overlay.innerHTML = `
+    <div class="w-full max-w-5xl bg-white border border-slate-200 rounded-3xl shadow-xl p-6 sm:p-8 space-y-5">
+      <div class="space-y-1">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
+          ${modeKey} STANDARD (${paper.length} QS) &bull; PROCTORED ${modeKey} EXAM ACTIVE
+        </div>
+        <div class="text-sm sm:text-base text-slate-800">
+          <strong class="font-black text-slate-950">Question ${currIdx + 1} of ${paper.length}</strong>
+          <span class="text-slate-500"> (${item.sec} &bull; ${item.scheme} &bull; ${answeredCount}/${paper.length} Answered)</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="greStyleQLatency" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono font-extrabold text-xs">
+          Q Latency: ${fmtClock(curLat)}
+        </span>
+        <span id="greStyleTotalClock" class="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 font-mono font-extrabold text-xs">
+          Total Left: ${fmtClock(secsLeft)}
+        </span>
+        <button type="button" id="greStylePrevBtn" ${currIdx === 0 ? "disabled" : ""}
+          class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 font-bold text-xs cursor-pointer">
+          &larr; Prev
+        </button>
+        <button type="button" id="greStyleNextBtn" ${currIdx >= paper.length - 1 ? "disabled" : ""}
+          class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-extrabold text-xs shadow-sm cursor-pointer">
+          Next &rarr;
+        </button>
+        <button type="button" id="greStyleExitBtn"
+          class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 text-slate-800 font-bold text-xs cursor-pointer">
+          Exit Without Submission
+        </button>
+        <button type="button" id="greStyleSubmitBtn"
+          class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-sm cursor-pointer">
+          Submit Mock
+        </button>
+      </div>
+
+      <div class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed pt-1">
+        ${item.q}
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        ${item.opts.map((opt, oIdx) => {
+          const isPicked = answers[currIdx] === oIdx;
+          return `
+            <button type="button" data-opt="${oIdx}"
+              class="gre-style-opt w-full text-left px-4 py-3.5 rounded-xl border transition flex items-center gap-3.5 cursor-pointer ${
+                isPicked
+                  ? "bg-indigo-50/90 border-indigo-600 ring-2 ring-indigo-500/20 text-indigo-950"
+                  : "bg-slate-50/70 hover:bg-white border-slate-300 hover:border-indigo-400 text-slate-900"
+              }">
+              <span class="font-extrabold text-xs sm:text-sm ${isPicked ? "text-indigo-700" : "text-slate-800"}">${letters[oIdx] || oIdx + 1}.</span>
+              <span class="text-xs sm:text-sm font-medium">${opt}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+
+  if (typeof window.renderMathInElement === "function") {
+    try {
+      window.renderMathInElement(overlay, {
+        delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
+        throwOnError: false
+      });
+    } catch (_) {}
+  }
+
+  overlay.querySelectorAll(".gre-style-opt").forEach(btn => {
+    btn.onclick = () => {
+      answers[currIdx] = Number(btn.dataset.opt);
+      renderSingleQuestion();
+    };
+  });
+
+  document.getElementById("greStylePrevBtn").onclick = () => {
+    if (currIdx > 0) {
+      recordCurrentLatency();
+      currIdx--;
+      renderSingleQuestion();
+    }
+  };
+
+  document.getElementById("greStyleNextBtn").onclick = () => {
+    if (currIdx < paper.length - 1) {
+      recordCurrentLatency();
+      currIdx++;
+      renderSingleQuestion();
+    }
+  };
+
+  document.getElementById("greStyleExitBtn").onclick = () => {
+    cleanupOverlay();
+  };
+
+  document.getElementById("greStyleSubmitBtn").onclick = handleSubmit;
+};
+
+window._univProctoredTimer = setInterval(() => {
+  secsLeft = Math.max(0, secsLeft - 1);
+  const totEl = document.getElementById("greStyleTotalClock");
+  if (totEl) totEl.textContent = `Total Left: ${fmtClock(secsLeft)}`;
+  const latEl = document.getElementById("greStyleQLatency");
+  if (latEl) {
+    const curLat = qLatencySec[currIdx] + Math.max(0, Math.round((Date.now() - currQStart) / 1000));
+    latEl.textContent = `Q Latency: ${fmtClock(curLat)}`;
+  }
+  if (secsLeft === 0) handleSubmit();
+}, 1000);
+
+renderSingleQuestion();
+}
 
   document.addEventListener("click", function (ev) {
     const btn = ev.target && ev.target.closest("button");
