@@ -37,23 +37,28 @@ DATABASE_URL = RAW_DB_URL if RAW_DB_URL.startswith(("postgresql://", "sqlite://"
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
 
-# TOP_PG_SCHEMA_GUARD_V2
+# TOP_PG_SCHEMA_GUARD_V3
 try:
     from sqlalchemy import text as _pg_text
     if "postgres" in str(engine.url).lower():
         with engine.begin() as _pg_conn:
-            for _ddl in [
-                "ALTER TABLE questions ADD COLUMN IF NOT EXISTS is_pyq BOOLEAN DEFAULT FALSE",
-                "ALTER TABLE questions ADD COLUMN IF NOT EXISTS pyq_year VARCHAR(32)",
-                "ALTER TABLE questions ADD COLUMN IF NOT EXISTS pyq_exam VARCHAR(64)",
-                "ALTER TABLE questions ADD COLUMN IF NOT EXISTS source_tag VARCHAR(64)",
-                "DELETE FROM questions a USING questions b WHERE a.ctid < b.ctid AND a.q_code = b.q_code AND a.q_code IS NOT NULL",
-                "CREATE UNIQUE INDEX IF NOT EXISTS idx_questions_q_code_unique ON questions (q_code)"
-            ]:
-                try:
-                    _pg_conn.execute(_pg_text(_ddl))
-                except Exception:
-                    pass
+            for _tbl in ["ipm_questions", "questions"]:
+                for _ddl in [
+                    f"ALTER TABLE {_tbl} ADD COLUMN IF NOT EXISTS is_pyq BOOLEAN DEFAULT FALSE",
+                    f"ALTER TABLE {_tbl} ADD COLUMN IF NOT EXISTS pyq_year VARCHAR(32)",
+                    f"ALTER TABLE {_tbl} ADD COLUMN IF NOT EXISTS pyq_exam VARCHAR(64)",
+                    f"ALTER TABLE {_tbl} ADD COLUMN IF NOT EXISTS source_tag VARCHAR(64)",
+                    f"DELETE FROM {_tbl} a USING {_tbl} b WHERE a.ctid < b.ctid AND a.q_code = b.q_code AND a.q_code IS NOT NULL",
+                    f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{_tbl}_q_code_unique ON {_tbl} (q_code)"
+                ]:
+                    try:
+                        _pg_conn.execute(_pg_text(_ddl))
+                    except Exception:
+                        pass
+except Exception:
+    pass
+
+
 except Exception:
     pass
 
