@@ -188,17 +188,58 @@ window.renderVerbalStudio3 = function (el) {
     };
     const _vc = _varcCustom(v.title);
 
+    
+    const _varcTraps = (title) => {
+      const t = (title || '').toLowerCase();
+      if (t.includes('dense reading') || t.includes('philosophy')) {
+        return "Trap 1 — Confusing Cited Critics' Views with the Author's Own Stance: Passages frequently summarize an opposing scholar for two paragraphs before refuting them in Paragraph 3. Guardrail: Tag every claim as [Author] vs. [Critic]. | Trap 2 — Selecting Factually True Outside Knowledge Unsupported by the Text: Guardrail: Demand direct textual warrant inside the passage.";
+      }
+      if (t.includes('critical reasoning') || t.includes('except')) {
+        return "Trap 1 — Reversing Necessary vs. Sufficient Conditions in Assumption Questions: Guardrail: Apply the Negation Test—only a Necessary Assumption destroys the conclusion when negated. | Trap 2 — Missing 'EXCEPT / NOT / LEAST' Polarity Flips: Guardrail: Mark True-in-Text options with (T) and pick the lone (F) outlier.";
+      }
+      if (t.includes('para-jumble')) {
+        return "Trap 1 — Starting a Paragraph with a Contrastive Transition ('However', 'Yet', 'Nevertheless'): Contrastive hinges require a preceding claim to contrast against. Guardrail: Place transition sentences after the baseline premise. | Trap 2 — Breaking Chronological or General-to-Specific Flow: Guardrail: Lock macro-definition before micro-example.";
+      }
+      if (t.includes('odd-one-out')) {
+        return "Trap 1 — Eliminating a Sentence Because Its Vocabulary Sounds Technical or Contrasting: The intruder often shares identical keywords while shifting subject scope. Guardrail: Verify whether all 4 remaining sentences form an unbroken pronoun/logic chain. | Trap 2 — Leaving TITA Blank: Guardrail: Zero negative marking (+3/0)—always lock your best sequence.";
+      }
+      return "Trap 1 — Picking an Attractive Half-Summary That Drops the Author's Final Qualification: Guardrail: Ensure the summary captures the 'Although X, ultimately Y' tension. | Trap 2 — Choosing Overly Narrow Example-Level Summaries: Guardrail: Prefer synthesis over specific case details.";
+    };
+    const _renderVarcSixPillars = (vObj, vc) => {
+      const paras = [
+        vObj.overview || "",
+        vObj.bridge || "",
+        vObj.architecture || vc.architecture,
+        vObj.invariants || vc.invariants,
+        vObj.traps || _varcTraps(vObj.title),
+        vObj.triage || vc.triage
+      ];
+      if (typeof window.formatSixPillarBlocks === "function") {
+        return window.formatSixPillarBlocks(paras);
+      }
+      const titles = [
+        "01 • First-Principles Discourse Foundation",
+        "02 • Concept Bridge: Passive Reading vs. Structural Synthesis",
+        "03 • Foundational Argument & Rhetorical Architecture",
+        "04 • 99.5%ile Elimination & Cohesion Invariants",
+        "05 • Negative-Marking Trap Anatomy & Guardrails",
+        "06 • Exam-Day VARC Pacing & Triage Protocol"
+      ];
+      return `<div class="space-y-2.5 my-2">` + paras.map((p, i) => `
+        <div class="p-3 rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-white/80 dark:bg-slate-900/70">
+          <div class="text-[11px] font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">PILLAR ${titles[i]}</div>
+          <p class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed mt-1">${p}</p>
+        </div>
+      `).join("") + `</div>`;
+    };
+
     const theoryView = `
     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
       <div class="flex items-center justify-between">
         <span class="font-extrabold uppercase text-[11px] text-indigo-600">Comprehensive Verbal Overview &amp; Concept Bridge</span>
         <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">Master Study Guide</span>
       </div>
-      <p>${v.overview}</p>
-      <p><strong>Concept Bridge (Passive Reading vs. CAT Structural Synthesis):</strong> ${v.bridge}</p>
-        <p><strong>Foundational Discourse &amp; Argument Architecture:</strong> ${v.architecture || _vc.architecture}</p>
-        <p><strong>99.5%ile Elimination Rules &amp; TITA Cohesion Laws:</strong> ${v.invariants || _vc.invariants}</p>
-        <p><strong>Exam-Day VARC Pacing &amp; Accuracy Protocol (40 Mins / 24 Qs):</strong> ${v.triage || _vc.triage}</p>
+      ${_renderVarcSixPillars(v, _vc)}
       <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
         <strong class="text-indigo-600">Prerequisites &amp; Core Structural Rules:</strong> ${v.prereq}
       </div>

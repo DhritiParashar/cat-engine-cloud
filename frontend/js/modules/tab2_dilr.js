@@ -212,17 +212,58 @@ window.renderTab2 = function (el) {
     };
     const _dc = _dilrCustom(m.title);
 
+    
+    const _dilrTraps = (title) => {
+      const t = (title || '').toLowerCase();
+      if (t.includes('linear') || t.includes('matrix') || t.includes('arrangement')) {
+        return "Trap 1 — Confusing Left/Right in Circular Facing-Center vs. Facing-Outward Grids: Facing Center puts 'Immediate Left' clockwise; Facing Outward reverses it counter-clockwise. Guardrail: Mark small inward/outward arrows on every seat before placing entities. | Trap 2 — Ignoring Unassigned Empty Slots or Symmetric Reflections: Guardrail: Fix the highest-constraint anchor at Seat 1 first to eliminate rotational duplicates.";
+      }
+      if (t.includes('venn') || t.includes('quantitative di')) {
+        return "Trap 1 — Confusing 'At Least Two' (Exactly-2 + Triple Overlap) with 'Only Two' (Exactly-2 Alone): Guardrail: Write S2 = (Only-2) + 3*(Triple) explicitly before substituting numbers. | Trap 2 — Violating Non-Negativity of Atomic Regions: Guardrail: Verify that every single-only and pairwise-only region satisfies >= 0 at your chosen extremum.";
+      }
+      if (t.includes('round-robin') || t.includes('tournament') || t.includes('knockout')) {
+        return "Trap 1 — Double-Counting Match Points in Row Sums: Total points across all teams equals 2 * Matches (under 2-1-0), NOT 1 * Matches. Guardrail: Always check sum(Row Points) = 2 * C(N, 2) before deducing draws. | Trap 2 — Assuming No Upsets in Knockout Seed-Sum Formulas: Guardrail: Check whether the prompt allows lower seeds to advance before applying 2^(k - R + 1) + 1.";
+      }
+      if (t.includes('routes') || t.includes('network') || t.includes('flow')) {
+        return "Trap 1 — Exceeding Intermediate Node Capacity While Respecting Edge Capacities: A node capped at 15 units throttles incoming edges summing to 22. Guardrail: Check min(Inflow Cap, Node Cap, Outflow Cap) at every hub. | Trap 2 — Treating Undirected Two-Way Roads as One-Way Pipes: Guardrail: Mark bidirectional edges with double arrows and track net flow.";
+      }
+      return "Trap 1 — Assuming a Liar's Compound 'A AND B' Statement Makes Both Clauses False: Negating 'A AND B' only requires AT LEAST ONE clause to be false, not both. Guardrail: Apply De Morgan's Law strictly (~(A && B) = ~A || ~B). | Trap 2 — Treating an Alternator as Starting with True Only: Guardrail: Test both T-F-T and F-T-F sequences.";
+    };
+    const _renderDilrSixPillars = (modObj, dc) => {
+      const paras = [
+        modObj.overview || "",
+        modObj.bridge || "",
+        modObj.architecture || dc.architecture,
+        modObj.invariants || dc.invariants,
+        modObj.traps || _dilrTraps(modObj.title),
+        modObj.triage || dc.triage
+      ];
+      if (typeof window.formatSixPillarBlocks === "function") {
+        return window.formatSixPillarBlocks(paras);
+      }
+      const titles = [
+        "01 • First-Principles Structural Foundation",
+        "02 • Concept Bridge: Trial-and-Error vs. Matrix Execution",
+        "03 • Foundational Grid & Constraint Architecture",
+        "04 • 99.5%ile Invariants & Binary Branching Rules",
+        "05 • Negative-Marking Trap Anatomy & Guardrails",
+        "06 • Exam-Day Set Selection & Triage Protocol"
+      ];
+      return `<div class="space-y-2.5 my-2">` + paras.map((p, i) => `
+        <div class="p-3 rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-white/80 dark:bg-slate-900/70">
+          <div class="text-[11px] font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">PILLAR ${titles[i]}</div>
+          <p class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed mt-1">${p}</p>
+        </div>
+      `).join("") + `</div>`;
+    };
+
     const theoryView = `
     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
       <div class="flex items-center justify-between">
         <span class="font-extrabold uppercase text-[11px] text-indigo-600">Comprehensive Chapter Overview &amp; Concept Bridge</span>
         <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">Master Study Guide</span>
       </div>
-      <p>${m.overview}</p>
-      <p><strong>Concept Bridge (Intuitive Trial-and-Error vs. CAT Matrix Execution):</strong> ${m.bridge}</p>
-        <p><strong>Foundational Structural Architecture &amp; Grid Mechanics:</strong> ${m.architecture || _dc.architecture}</p>
-        <p><strong>99.5%ile Invariants &amp; Binary Branching Rules:</strong> ${m.invariants || _dc.invariants}</p>
-        <p><strong>Exam-Day Set Selection &amp; Triage Shield (10–12 Mins/Set):</strong> ${m.triage || _dc.triage}</p>
+      ${_renderDilrSixPillars(m, _dc)}
       <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
         <strong class="text-indigo-600">Prerequisites &amp; Core Identities:</strong> ${m.prereq}
       </div>
