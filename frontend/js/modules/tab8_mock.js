@@ -515,7 +515,7 @@ window.resolveCandidateName = function () {
   const hdrTxt = (document.querySelector("header")?.innerText || "").replace(/Master Engine|GOALisB CAT Master/gi, "");
   const m = hdrTxt.match(/([A-Z][a-z]{1,15}\s+[A-Z][a-z]{1,15})/);
   if (m && !/Target Campuses|Dark Mode|Free Demo|Standard|Speed Track|Timed Mock/i.test(m[1])) return m[1];
-  return "Senapati Roy";
+  return "Student";
 };
 
 window.estimateCatPercentile = function (rawScore, maxScore) {
