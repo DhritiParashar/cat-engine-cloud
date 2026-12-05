@@ -1,3 +1,12 @@
+
+  function _reclassifyCatItem(q) {
+    const s = `${q.topic || ""} ${q.prompt || q.question || ""}`.toLowerCase();
+    if (/\b(acute angle|hour hand|minute hand|company's revenue increases|marks his goods|cost price|net profit|automated pipelines|matrix|invertible|compound interest|probability|minimum value|salary|cloth|population|election|ratio|alloy|pasture|proportional|alcohol|trains|pipes|cistern|cyclist|workers)\b/i.test(s)) return "QUANT_CORE";
+    if (/\b(idiom|burn the midnight oil|word pair|completes the sentence|reticent|apprise|syllogism|all laptops are devices|grammatically correct|passage:|summary prompt|reading comprehension|varc inference)\b/i.test(s)) return "VARC";
+    if (/\b(dilr|caselet|round-robin|round robin|analysts.*from mumbai|revenue grows|market share falls|fractions is the largest|dilr scheduling)\b/i.test(s)) return "DILR";
+    return String(q.section || "QUANT_CORE").toUpperCase();
+  }
+
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -124,8 +133,8 @@
   <script src="/data/ipmDoubtBank.js"></script>
   <script src="/data/catOfficialBank.js"></script>
 
-  <script src="/js/examSwitcher.js?v=1796475945"></script>
-  <script src="/js/app.js?v=1796475945"></script>
+  <script src="/js/examSwitcher.js?v=1796476253"></script>
+  <script src="/js/app.js?v=1796476253"></script>
 
   <style id="theme-overrides">
     .pane-scroll::-webkit-scrollbar { width: 6px; }
@@ -383,7 +392,7 @@
       </div>
     </div>
   </div>
-  <script src="/js/authAndBilling.js?v=1796475945"></script>
+  <script src="/js/authAndBilling.js?v=1796476253"></script>
 
 <script id="pg-boot-auth-gate">
 (function () {
@@ -614,29 +623,29 @@
   // Zero-polling header (v5)
 })();
 </script>
-<script src="js/modules/tab1_mastery.js?v=1796475945"></script>
-<script src="js/modules/tab2_error_finder.js?v=1796475945"></script>
-<script src="js/modules/tab3_evaluator.js?v=1796475945"></script>
-<script src="js/modules/tab3_varc_vocab.js?v=1796475945"></script>
-<script src="js/modules/tab4_roadmap.js?v=1796475945"></script>
-<script src="js/modules/tab4_trap_doctor.js?v=1796475945"></script>
-<script src="js/modules/tab5_doubt.js?v=1796475945"></script>
-<script src="js/modules/tab5_pi_evaluator.js?v=1796475945"></script>
-<script src="js/modules/tab6_call_predictor.js?v=1796475945"></script>
-<script src="js/modules/tab6_mock.js?v=1796475945"></script>
-<script src="js/modules/tab7_doubt.js?v=1796475945"></script>
-<script src="js/modules/tab8_mock.js?v=1796475945"></script>
-<script src="js/modules/tab9_pyq.js?v=1796475945"></script>
-<script src="js/modules/tab9_pyq_vault.js?v=1796475945"></script>
-<script src="js/modules/tab2_dilr.js?v=1796475945"></script>
-<script src="js/modules/tab3_verbal.js?v=1796475945"></script>
-<script src="js/modules/tab5_traps.js?v=1796475945"></script>
-<script src="js/modules/tab6_college_predictor.js?v=1796475945"></script>
-  <script src="/js/modules/mode_sync_override.js?v=1796475945"></script>
-    <script src="/js/modules/tab6_reactive_sync_bridge.js?v=1796475945"></script>
-  <script src="/js/modules/mba_target_forecaster.js?v=1796475945"></script>
-  <script src="/js/portal_switcher.js?v=1796475945"></script>
-  <script src="/js/modules/tab6_independent_scroll.js?v=1796475945"></script>
+<script src="js/modules/tab1_mastery.js?v=1796476253"></script>
+<script src="js/modules/tab2_error_finder.js?v=1796476253"></script>
+<script src="js/modules/tab3_evaluator.js?v=1796476253"></script>
+<script src="js/modules/tab3_varc_vocab.js?v=1796476253"></script>
+<script src="js/modules/tab4_roadmap.js?v=1796476253"></script>
+<script src="js/modules/tab4_trap_doctor.js?v=1796476253"></script>
+<script src="js/modules/tab5_doubt.js?v=1796476253"></script>
+<script src="js/modules/tab5_pi_evaluator.js?v=1796476253"></script>
+<script src="js/modules/tab6_call_predictor.js?v=1796476253"></script>
+<script src="js/modules/tab6_mock.js?v=1796476253"></script>
+<script src="js/modules/tab7_doubt.js?v=1796476253"></script>
+<script src="js/modules/tab8_mock.js?v=1796476253"></script>
+<script src="js/modules/tab9_pyq.js?v=1796476253"></script>
+<script src="js/modules/tab9_pyq_vault.js?v=1796476253"></script>
+<script src="js/modules/tab2_dilr.js?v=1796476253"></script>
+<script src="js/modules/tab3_verbal.js?v=1796476253"></script>
+<script src="js/modules/tab5_traps.js?v=1796476253"></script>
+<script src="js/modules/tab6_college_predictor.js?v=1796476253"></script>
+  <script src="/js/modules/mode_sync_override.js?v=1796476253"></script>
+    <script src="/js/modules/tab6_reactive_sync_bridge.js?v=1796476253"></script>
+  <script src="/js/modules/mba_target_forecaster.js?v=1796476253"></script>
+  <script src="/js/portal_switcher.js?v=1796476253"></script>
+  <script src="/js/modules/tab6_independent_scroll.js?v=1796476253"></script>
 
 <!-- UNIVERSAL FLOATING GO-TO-TOP BUTTON (ALL 7 PORTALS) -->
 <style>
@@ -1069,7 +1078,7 @@
   }
 })();
 </script>
-  <script src="/js/modules/pg_nonrepeat_drills.js?v=1796475945"></script>
+  <script src="/js/modules/pg_nonrepeat_drills.js?v=1796476253"></script>
 
 <!-- CAT_DIRECT_SHUFFLE_V4 -->
 <script>

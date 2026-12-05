@@ -1,3 +1,12 @@
+
+  function _reclassifyCatItem(q) {
+    const s = `${q.topic || ""} ${q.prompt || q.question || ""}`.toLowerCase();
+    if (/\b(acute angle|hour hand|minute hand|company's revenue increases|marks his goods|cost price|net profit|automated pipelines|matrix|invertible|compound interest|probability|minimum value|salary|cloth|population|election|ratio|alloy|pasture|proportional|alcohol|trains|pipes|cistern|cyclist|workers)\b/i.test(s)) return "QUANT_CORE";
+    if (/\b(idiom|burn the midnight oil|word pair|completes the sentence|reticent|apprise|syllogism|all laptops are devices|grammatically correct|passage:|summary prompt|reading comprehension|varc inference)\b/i.test(s)) return "VARC";
+    if (/\b(dilr|caselet|round-robin|round robin|analysts.*from mumbai|revenue grows|market share falls|fractions is the largest|dilr scheduling)\b/i.test(s)) return "DILR";
+    return String(q.section || "QUANT_CORE").toUpperCase();
+  }
+
 // ==============================================================================
 // GOALisB UNIFIED 7-TAB STREAMLINED ARCHITECTURE (v3 - Persistent 7-Tab & Mode-Reactive Tab 4)
 // - Tab 4: Mode-Reactive Proctored Mock (adapts Q count, timer & pool to active Top Mode Pill)
