@@ -385,7 +385,7 @@ window.renderMockSimulator4 = async function (el) {
     ];
   } else if (window._ACTIVE_CAT_MODE === "NMAT") {
     BLUEPRINTS = [
-      { id: "NMAT_FULL", count: 108, tag: "FULL 360-SCALE NMAT MOCK",  title: "1. Full NMAT Adaptive Simulation (108 Qs • 120 Mins • Zero Neg)", desc: "Language Skills (36 Qs • 28m) + Quantitative Skills (36 Qs • 52m) + Logical Reasoning (36 Qs • 40m) with +3 / 0 marking.", mins: 120, secFilter: "ALL", scale: "120–360 NMAT Scaled Score" },
+      { id: "NMAT_FULL", count: 108, tag: "FULL 360-SCALE NMAT MOCK",  title: "1. Full GOALisB Adaptive Speed Simulator Simulation (108 Qs • 120 Mins • Zero Neg)", desc: "Language Skills (36 Qs • 28m) + Quantitative Skills (36 Qs • 52m) + Logical Reasoning (36 Qs • 40m) with +3 / 0 marking.", mins: 120, secFilter: "ALL", scale: "120–360 NMAT Scaled Score" },
       { id: "NMAT_QS",   count: 36,  tag: "SECTIONAL • 52 MINS",       title: "2. NMAT Quantitative & Data Sufficiency (36 Qs • 52 Mins)", desc: "Fast arithmetic, number properties, probability & 4-choice Data Sufficiency with zero negative penalty.", mins: 52, secFilter: "QA", scale: "36–120 NMAT Quant Scale" },
       { id: "NMAT_LR",   count: 36,  tag: "SECTIONAL • 40 MINS",       title: "3. NMAT Logical Reasoning & Input-Output (36 Qs • 40 Mins)", desc: "Critical reasoning, sequential output, syllogisms & arrangements at 66s/Q adaptive pace.", mins: 40, secFilter: "DILR", scale: "36–120 NMAT LR Scale" },
       { id: "NMAT_LS",   count: 36,  tag: "SECTIONAL • 28 MINS",       title: "4. NMAT Language Skills Speed Drill (36 Qs • 28 Mins • 46s/Q)", desc: "Vocabulary analogies, prepositions, error spotting & rapid RC passages.", mins: 28, secFilter: "VARC", scale: "36–120 NMAT Language Scale" },
@@ -405,7 +405,7 @@ window.renderMockSimulator4 = async function (el) {
       { id: "CAT_QA",    count: 22, tag: "SECTIONAL • 40 MINS",        title: "2. Quantitative Aptitude (QA) Sectional (22 Qs • 40 Mins)", desc: "Algebra, Arithmetic, Number System, Geometry & Modern Math calibrated to IIM Slot difficulty.", mins: 40, secFilter: "QA", scale: "66 Marks QA Scale" },
       { id: "CAT_DILR",  count: 20, tag: "SECTIONAL • 40 MINS",        title: "3. DILR 4-Set Caselet Sprint (20 Qs • 40 Mins)", desc: "Multi-variable Arrangements, 3-Set Venn Maxima/Minima, Tournaments & Directed Networks.", mins: 40, secFilter: "DILR", scale: "60 Marks DILR Scale" },
       { id: "CAT_VARC",  count: 24, tag: "SECTIONAL • 40 MINS",        title: "4. VARC 4-RC + 8-VA Sectional (24 Qs • 40 Mins)", desc: "Dense RC inference passages + zero-penalty TITA Para-Jumbles, Odd-One-Out & Para-Summary.", mins: 40, secFilter: "VARC", scale: "72 Marks VARC Scale" },
-      { id: "XAT_5OPT",  count: 75, tag: "5-OPTION XAT / OMET MOCK",   title: "5. XAT & Decision Making 5-Option Mock (75 Qs • 165 Mins • A–E)", desc: "Authentic 5-choice (A, B, C, D, E) VALR, Decision Making caselets & QADI with +1 / -0.25 marking.", mins: 165, secFilter: "ALL", scale: "XAT 5-Option Percentile Scale" }
+      { id: "XAT_5OPT",  count: 75, tag: "5-OPTION XAT / OMET MOCK",   title: "5. GOALisB Decision Making & Logic Track 5-Option Mock (75 Qs • 165 Mins • A–E)", desc: "Authentic 5-choice (A, B, C, D, E) VALR, Decision Making caselets & QADI with +1 / -0.25 marking.", mins: 165, secFilter: "ALL", scale: "XAT 5-Option Percentile Scale" }
     ];
   }
 
@@ -1074,8 +1074,8 @@ document.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
   const txt = (btn.textContent || "").trim();
-  if (txt.includes("CAT Standard")) window.setCatPortalMode("CAT");
-  else if (txt.includes("XAT & Decision Making")) window.setCatPortalMode("XAT");
+  if (txt.includes("GOALisB 198 CAT Exam Simulator")) window.setCatPortalMode("CAT");
+  else if (txt.includes("GOALisB Decision Making & Logic Track")) window.setCatPortalMode("XAT");
   else if (txt.includes("NMAT & SNAP")) window.setCatPortalMode("NMAT");
 });
 

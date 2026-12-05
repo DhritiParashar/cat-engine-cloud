@@ -365,7 +365,7 @@
         unit: "Scaled Pts",
         fullMinQs: 108,
         bpIndex: 0,
-        fullBpTitle: "Full NMAT Adaptive Simulation (108 Qs • 120 Mins)",
+        fullBpTitle: "Full GOALisB Adaptive Speed Simulator Simulation (108 Qs • 120 Mins)",
         fullBpDesc: "Language Skills (36 Qs • 28m) + Logical Reasoning (36 Qs • 40m) + Quant Skills (36 Qs • 52m) with zero negative marking.",
         fullMins: 120,
         sprints: [
@@ -1175,7 +1175,7 @@
     if (!btn) return;
     const id = btn.id || "";
     const txt = (btn.textContent || "").trim();
-    if (id.startsWith("mode-pill-") || txt.includes("CAT Standard") || txt.includes("XAT & Decision") || txt.startsWith("NMAT Adaptive") || txt.startsWith("SNAP Speed")) {
+    if (id.startsWith("mode-pill-") || txt.includes("GOALisB 198 CAT Exam Simulator") || txt.includes("XAT & Decision") || txt.startsWith("GOALisB Adaptive Speed Simulator") || txt.startsWith("SNAP Speed")) {
       setTimeout(() => {
         window.ensureSevenTabBar();
         const cur = Number(window._ACTIVE_TAB_NUM || 1);

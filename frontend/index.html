@@ -397,7 +397,7 @@
     modes: [
   {
     "id": "STANDARD",
-    "label": "CAT Standard (66 Qs)",
+    "label": "GOALisB 198 CAT Exam Simulator (66 Qs)",
     "sub": "(198 Marks Scale)",
     "sections": "VARC (24 Qs • 40m) &bull; DILR (20 Qs • 40m) &bull; QA (22 Qs • 40m) &bull; 198 Marks Scale",
     "pattern": "66 Qs | 120 Mins | Strict 40-Min Sectional Timer",
@@ -406,7 +406,7 @@
   },
   {
     "id": "XAT",
-    "label": "XAT & Decision Making",
+    "label": "GOALisB Decision Making & Logic Track",
     "sub": "(75 Qs • DM)",
     "sections": "VALR (26 Qs) &bull; Decision Making (21 Qs) &bull; QADI (28 Qs) &bull; Unattempted Penalty after 8 Skips",
     "pattern": "75 Qs (Part 1) | 165 Mins | Flexible Sectional Pacing",
@@ -415,7 +415,7 @@
   },
   {
     "id": "OMET",
-    "label": "NMAT & SNAP Speed Sprint",
+    "label": "NMAT & GOALisB 60-Min Speed Sprint",
     "sub": "(Adaptive / Speed)",
     "sections": "NMAT: 108 Qs in 120m (Adaptive, Zero Neg) &bull; SNAP: 60 Qs in 60m (1 Min/Q Speed)",
     "pattern": "High-Speed Calculation & Verbal Fluency | Zero Sectional Locking in SNAP",
@@ -1230,7 +1230,7 @@
   function detectActiveCatTrack() {
     const activePill = Array.from(document.querySelectorAll("button")).find(b =>
       (b.className.includes("bg-indigo-600") || b.className.includes("bg-emerald-600")) &&
-      /CAT Standard|XAT|NMAT|SNAP/i.test(b.textContent || "")
+      /GOALisB 198 CAT Exam Simulator|XAT|NMAT|SNAP/i.test(b.textContent || "")
     );
     const t = (activePill ? activePill.textContent : "").toUpperCase();
     if (t.includes("XAT")) return "XAT";
@@ -1816,6 +1816,7 @@
   }, 4000);
 })();
 </script>
+
 
 
 <footer style="margin-top:28px;padding:12px 16px;text-align:center;font-size:11px;color:#64748b;border-top:1px solid #e2e8f0;">CAT (Indian Institutes of Management / IIMs), XAT (XLRI), NMAT by GMAC™ (GMAC), and SNAP (Symbiosis International University) are trademarks of their respective conducting bodies. GOALisB is an independent test-preparation platform and is not affiliated with, endorsed, or approved by any of these organizations. All practice items and simulators are original GOALisB creations.</footer>

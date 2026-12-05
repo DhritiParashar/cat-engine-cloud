@@ -125,7 +125,7 @@ window.toggleMockNcert = function (flag) {
 window.renderTab8 = function (el) {
   const mode = window.getActiveMode();
   const papers = [
-    { id: "FULL_DIAGNOSTIC", label: "Full 66-Q CAT Standard Mock (120m)", mins: 120, qs: 66 },
+    { id: "FULL_DIAGNOSTIC", label: "Full 66-Q GOALisB 198 CAT Exam Simulator Mock (120m)", mins: 120, qs: 66 },
     { id: "QUANT_SPRINT", label: "CAT QA 22-Q Sectional Sprint (40m)", mins: 40, qs: 22 },
     { id: "NCERT_HIGHER_MATH_SPRINT", label: "XAT Decision Making + Quant 25-Q Sprint (40m)", mins: 40, qs: 25 },
     { id: "DILR_SPRINT", label: "CAT DILR 20-Q Caselet Sprint (40m)", mins: 40, qs: 20 },

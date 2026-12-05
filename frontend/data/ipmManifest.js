@@ -5,7 +5,7 @@ window.IPM_MANIFEST = {
   examModes: {
     ALL_IIM_MASTER: {
       id: "ALL_IIM_MASTER",
-      label: "CAT Standard (66 Qs)",
+      label: "GOALisB 198 CAT Exam Simulator (66 Qs)",
       badge: "IIM A/B/C/L/K/I/M",
       campuses: [
         "IIM Ahmedabad", "IIM Bangalore", "IIM Calcutta", "IIM Lucknow",

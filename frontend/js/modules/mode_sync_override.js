@@ -37,22 +37,22 @@
     window.syncAllModeHeadersAndTabs();
   };
 
-  // Replace the combined NMAT & SNAP pill with two separate pills: NMAT Adaptive & SNAP Speed Sprint
+  // Replace the combined NMAT & SNAP pill with two separate pills: GOALisB Adaptive Speed Simulator & GOALisB 60-Min Speed Sprint
   window.ensureFourModePills = function () {
     const allBtns = Array.from(document.querySelectorAll("button"));
     const combinedBtn = allBtns.find(b => (b.textContent || "").includes("NMAT & SNAP"));
     if (combinedBtn && !document.getElementById("mode-pill-SNAP")) {
-      const catBtn = allBtns.find(b => (b.textContent || "").includes("CAT Standard"));
-      const xatBtn = allBtns.find(b => (b.textContent || "").includes("XAT & Decision Making"));
+      const catBtn = allBtns.find(b => (b.textContent || "").includes("GOALisB 198 CAT Exam Simulator"));
+      const xatBtn = allBtns.find(b => (b.textContent || "").includes("GOALisB Decision Making & Logic Track"));
       if (catBtn) catBtn.id = "mode-pill-CAT";
       if (xatBtn) xatBtn.id = "mode-pill-XAT";
 
       combinedBtn.id = "mode-pill-NMAT";
-      combinedBtn.innerHTML = `NMAT Adaptive <span class="opacity-80 font-normal">(108 Qs &bull; Zero Neg)</span>`;
+      combinedBtn.innerHTML = `GOALisB Adaptive Speed Simulator <span class="opacity-80 font-normal">(108 Qs &bull; Zero Neg)</span>`;
 
       const snapBtn = combinedBtn.cloneNode(true);
       snapBtn.id = "mode-pill-SNAP";
-      snapBtn.innerHTML = `SNAP Speed Sprint <span class="opacity-80 font-normal">(60 Qs &bull; 60 Mins)</span>`;
+      snapBtn.innerHTML = `GOALisB 60-Min Speed Sprint <span class="opacity-80 font-normal">(60 Qs &bull; 60 Mins)</span>`;
       combinedBtn.insertAdjacentElement("afterend", snapBtn);
     }
 
@@ -412,19 +412,19 @@
     if (!btn) return;
     const id = btn.id || "";
     const txt = (btn.textContent || "").trim();
-    if (id === "mode-pill-CAT" || txt.includes("CAT Standard")) {
+    if (id === "mode-pill-CAT" || txt.includes("GOALisB 198 CAT Exam Simulator")) {
       window._ACTIVE_CAT_MODE = "CAT";
       window._SELECTED_MOCK_BP = 0;
       setTimeout(() => window.syncAllModeHeadersAndTabs(), 30);
-    } else if (id === "mode-pill-XAT" || txt.includes("XAT & Decision Making")) {
+    } else if (id === "mode-pill-XAT" || txt.includes("GOALisB Decision Making & Logic Track")) {
       window._ACTIVE_CAT_MODE = "XAT";
       window._SELECTED_MOCK_BP = 0;
       setTimeout(() => window.syncAllModeHeadersAndTabs(), 30);
-    } else if (id === "mode-pill-NMAT" || txt.startsWith("NMAT Adaptive")) {
+    } else if (id === "mode-pill-NMAT" || txt.startsWith("GOALisB Adaptive Speed Simulator")) {
       window._ACTIVE_CAT_MODE = "NMAT";
       window._SELECTED_MOCK_BP = 0;
       setTimeout(() => window.syncAllModeHeadersAndTabs(), 30);
-    } else if (id === "mode-pill-SNAP" || txt.startsWith("SNAP Speed Sprint")) {
+    } else if (id === "mode-pill-SNAP" || txt.startsWith("GOALisB 60-Min Speed Sprint")) {
       window._ACTIVE_CAT_MODE = "SNAP";
       window._SELECTED_MOCK_BP = 0;
       setTimeout(() => window.syncAllModeHeadersAndTabs(), 30);
