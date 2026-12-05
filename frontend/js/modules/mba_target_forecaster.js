@@ -1398,7 +1398,7 @@
             <div><strong>Question ${q.qNo || (idx + 1)} of ${totalQs} &bull; ${q.sec || "Section"}</strong> <span class="scheme">(${q.scheme || "MCQ +3 / -1"})</span></div>
             <div class="st">${status}</div>
           </div>
-          <div class="q-prompt">${q.q}</div>
+          <div class="q-prompt">${String(q.q || q.prompt || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</div>
           <div class="resp">
             <div><strong>Your Submitted Response:</strong> ${q.userChoice || "(No response submitted)"}</div>
             <div style="margin-top:4px;"><strong style="color:#065f46;">Correct Answer:</strong> ${q.correctChoice}</div>
@@ -1682,7 +1682,7 @@ const renderSingleQuestion = () => {
       </div>
 
       <div class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed pt-1">
-        ${item.q}
+        ${String(item.q || item.prompt || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}
       </div>
 
       <div class="space-y-2.5 pt-1">

@@ -315,7 +315,7 @@ window.renderTab2 = function (el) {
       <div class="font-extrabold uppercase text-[11px] text-emerald-700 dark:text-emerald-400">Interactive Chapter Practice Drills (${m.drills.length} Questions — Click an Option to Reveal Full Derivation)</div>
       ${m.drills.map((d, i) => `
         <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2.5">
-          <div class="text-xs font-extrabold text-slate-900 dark:text-white">Practice Drill Q${i + 1}. ${d.q}</div>
+          <div class="text-xs font-extrabold text-slate-900 dark:text-white">Practice Drill Q${i + 1}. ${String(d.q || d.prompt || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</div>
           <div class="flex flex-wrap gap-2">
             ${d.opts.map((o, oi) => `
               <button type="button" onclick="this.parentElement.nextElementSibling.classList.remove('hidden')"

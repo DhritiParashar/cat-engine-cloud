@@ -80,8 +80,8 @@ window.startMockTimer = function (minutes) {
     window.MOCK_TIMER_SECONDS--;
     const disp = document.getElementById("mock-countdown-clock");
     if (disp) {
-      const m = Math.floor(Math.max(0, window.MOCK_TIMER_SECONDS) / 60);
-      const s = Math.max(0, window.MOCK_TIMER_SECONDS) % 60;
+      const m = Math.floor(window.MOCK_TIMER_SECONDS / 60);
+      const s = window.MOCK_TIMER_SECONDS % 60;
       disp.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
     if (window.MOCK_TIMER_SECONDS <= 0) {
@@ -242,7 +242,7 @@ window.renderTab8 = function (el) {
                 }">${q.type === "SA_NUMERIC" ? "Short Answer (Zero Negative)" : "MCQ (+3 / -1)"}</span>
               </div>
             </div>
-            <p class="text-xs md:text-sm text-slate-100 whitespace-pre-line leading-relaxed">${q.prompt}</p>
+            <p class="text-xs md:text-sm text-slate-100 whitespace-pre-line leading-relaxed">${String(q.prompt || q.q || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</p>
 
             ${
               q.type === "SA_NUMERIC"

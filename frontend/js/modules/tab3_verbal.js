@@ -291,7 +291,7 @@ window.renderVerbalStudio3 = function (el) {
       <div class="font-extrabold uppercase text-[11px] text-emerald-700 dark:text-emerald-400">Interactive Verbal Practice Drills (${v.drills.length} Questions — Click an Option to Reveal Full Analysis)</div>
       ${v.drills.map((d, i) => `
         <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2.5">
-          <div class="text-xs font-extrabold text-slate-900 dark:text-white whitespace-pre-line">Practice Drill Q${i + 1}. ${d.q}</div>
+          <div class="text-xs font-extrabold text-slate-900 dark:text-white whitespace-pre-line">Practice Drill Q${i + 1}. ${String(d.q || d.prompt || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</div>
           <div class="space-y-1.5">
             ${d.opts.map((o, oi) => `
               <button type="button" onclick="this.parentElement.nextElementSibling.classList.remove('hidden')"
@@ -481,7 +481,7 @@ window.renderMockSimulator4 = async function (el) {
     exactPool.push(cycle === 0 ? { ...template } : {
       ...template,
       topic: `${template.topic} • Set ${cycle + 1}`,
-      q: `[Variant ${cycle + 1}] ${template.q}`
+      q: `[Variant ${cycle + 1}] ${String(template.q || template.prompt || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}`
     });
   }
 
@@ -590,7 +590,7 @@ window.renderMockSimulator4 = async function (el) {
           </button>
         </div>
 
-        <div class="text-sm font-semibold text-slate-900 dark:text-white leading-relaxed">${qObj.q}</div>
+        <div class="text-sm font-semibold text-slate-900 dark:text-white leading-relaxed">${String(qObj.q || qObj.prompt || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</div>
         <div class="space-y-2">${optionsHtml}</div>
 
         ${st.submitted ? `
@@ -658,7 +658,7 @@ window.renderMockSimulator4 = async function (el) {
             <span>Question ${idx + 1} of ${st.questions.length}. ${q.sec} (${q.topic})</span>
             <span>${badgeText}</span>
           </div>
-          <div style="font-size:12px; font-weight:600; color:#0f172a; margin-bottom:6px;">${q.q}</div>
+          <div style="font-size:12px; font-weight:600; color:#0f172a; margin-bottom:6px;">${String(q.q || q.prompt || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</div>
           <div style="font-size:11px; color:#334155;"><strong>Your Submitted Response:</strong> ${subText}</div>
           <div style="font-size:11px; color:#065f46;"><strong>Correct Answer:</strong> ${offText}</div>
           <div style="font-size:11px; color:#475569; margin-top:4px;"><strong>Solution:</strong> ${q.exp}</div>

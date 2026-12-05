@@ -221,7 +221,7 @@
               card.className = "p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2.5";
               card.innerHTML = `
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold text-slate-900 dark:text-white">Practice Drill Q${existingCount + idx + 1}. ${d.q}</span>
+                  <span class="text-xs font-extrabold text-slate-900 dark:text-white">Practice Drill Q${existingCount + idx + 1}. ${String(d.q || d.prompt || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</span>
                   <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold shrink-0">PostgreSQL Bank</span>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -274,7 +274,7 @@
               card.className = "p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2.5";
               card.innerHTML = `
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold text-slate-900 dark:text-white">Practice Drill Q${existingCount + idx + 1}. ${d.q}</span>
+                  <span class="text-xs font-extrabold text-slate-900 dark:text-white">Practice Drill Q${existingCount + idx + 1}. ${String(d.q || d.prompt || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</span>
                   <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold shrink-0">PostgreSQL Bank</span>
                 </div>
                 <div class="space-y-1.5">

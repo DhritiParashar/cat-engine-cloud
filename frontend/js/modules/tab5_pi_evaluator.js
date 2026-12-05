@@ -45,7 +45,7 @@ window.startExtemporeTimer = function () {
   window.PI_PREP_INTERVAL = setInterval(() => {
     window.PI_PREP_SECONDS--;
     const el = document.getElementById("pi-prep-clock");
-    if (el) el.textContent = Math.max(0, window.PI_PREP_SECONDS) + "s";
+    if (el) el.textContent = window.PI_PREP_SECONDS + "s";
     if (window.PI_PREP_SECONDS <= 0) clearInterval(window.PI_PREP_INTERVAL);
   }, 1000);
 };
@@ -123,7 +123,7 @@ window.renderTab5 = function (el) { if (typeof window.GMAT_TRAPS_18 !== "undefin
                 <span class="text-[10px] px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-300">${p.dateTag || p.group || "PI"}</span>
               </div>
             </div>
-            <p class="text-xs text-slate-200 leading-relaxed font-medium">#${i + 1}. ${p.prompt}</p>
+            <p class="text-xs text-slate-200 leading-relaxed font-medium">#${i + 1}. ${String(p.prompt || p.q || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</p>
             <ul class="list-disc list-inside text-[11px] text-slate-400 space-y-1">
               ${(p.rubricHints || []).map(h => `<li>${h}</li>`).join("")}
             </ul>

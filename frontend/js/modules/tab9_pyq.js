@@ -109,7 +109,7 @@ window.renderTab9 = function (el) {
               <span class="text-[11px] text-slate-500 font-mono">${q.id}</span>
             </div>
 
-            <p class="text-xs md:text-sm text-slate-100 leading-relaxed whitespace-pre-line">${q.prompt}</p>
+            <p class="text-xs md:text-sm text-slate-100 leading-relaxed whitespace-pre-line">${String(q.prompt || q.q || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</p>
 
             ${Array.isArray(q.options) && q.options.length ? `
               <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">

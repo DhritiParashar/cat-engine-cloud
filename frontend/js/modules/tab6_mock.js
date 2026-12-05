@@ -33,7 +33,7 @@ window.renderTab6 = function (el) {
                 q.type === "SA_NUMERIC" ? "bg-amber-500/20 text-amber-300" : "bg-sky-500/20 text-sky-300"
               }">${q.type === "SA_NUMERIC" ? "Short Answer (Zero Negative Marking)" : "MCQ (+4 / -1)"}</span>
             </div>
-            <p class="text-sm text-slate-100 whitespace-pre-line">${q.prompt}</p>
+            <p class="text-sm text-slate-100 whitespace-pre-line">${String(q.prompt || q.q || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</p>
 
             ${
               q.type === "SA_NUMERIC"

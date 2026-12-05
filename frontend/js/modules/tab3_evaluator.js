@@ -7,7 +7,7 @@ window.renderTab3 = function (el) {
         ${prompts.map((p, i) => `
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-2">
             <div class="text-[11px] font-bold text-amber-300">${p.campus} • ${p.category}</div>
-            <p class="text-xs text-slate-200 leading-relaxed">${p.prompt}</p>
+            <p class="text-xs text-slate-200 leading-relaxed">${String(p.prompt || p.q || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</p>
             <ul class="list-disc list-inside text-[11px] text-slate-400 space-y-1">
               ${p.rubricHints.map(h => `<li>${h}</li>`).join("")}
             </ul>

@@ -155,7 +155,7 @@ window.renderTab7 = function (el) {
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Session Doubt Log (${window.DOUBT_CHAT_HISTORY.length})</div>
             ${window.DOUBT_CHAT_HISTORY.map(item => `
               <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs space-y-1">
-                <div class="font-bold text-amber-300">[${item.modeLabel}] Q: ${item.q}</div>
+                <div class="font-bold text-amber-300">[${item.modeLabel}] Q: ${String(item.q || item.prompt || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</div>
                 <div class="text-slate-300 whitespace-pre-wrap">${item.a}</div>
               </div>
             `).join("")}

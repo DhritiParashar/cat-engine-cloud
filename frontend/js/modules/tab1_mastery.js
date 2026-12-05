@@ -18,7 +18,7 @@ window.renderSingleDrillCard = function (q, idx, total) {
           q.type === "SA_NUMERIC" ? "bg-amber-500/20 text-amber-300" : "bg-sky-500/20 text-sky-300"
         }">${q.type === "SA_NUMERIC" ? "Indore QA-SA (Zero Negative)" : "MCQ (+4 / -1)"}</span>
       </div>
-      <p class="text-xs md:text-sm text-slate-100 leading-relaxed">${q.prompt}</p>
+      <p class="text-xs md:text-sm text-slate-100 leading-relaxed">${String(q.prompt || q.q || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</p>
       ${
         q.type === "SA_NUMERIC"
           ? `<div class="flex flex-wrap gap-2 items-center">

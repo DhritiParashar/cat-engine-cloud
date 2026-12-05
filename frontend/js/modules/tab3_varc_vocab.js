@@ -12,7 +12,7 @@ window.renderTab3VarcVocab = function () {
       <p class="text-sm leading-relaxed p-4 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">${rc.passage}</p>
       ${rc.questions.map((rq, qIdx) => `
         <div class="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
-          <p class="text-sm font-bold">Q${qIdx + 1}. ${rq.prompt}</p>
+          <p class="text-sm font-bold">Q${qIdx + 1}. ${String(rq.prompt || rq.q || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</p>
           ${rq.options.map((opt, oIdx) => `
             <label class="flex items-start gap-2 text-sm py-1 cursor-pointer">
               <input type="radio" name="cat_rc_${rq.qid}" value="${oIdx}" class="mt-1 accent-indigo-600">

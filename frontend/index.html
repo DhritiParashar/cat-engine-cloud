@@ -904,7 +904,7 @@
                 <span>Question ${idx + 1} of ${fullPaper.length}</span>
                 <span>${item.sec}</span>
               </div>
-              <div class="text-sm font-semibold text-white">${item.q}</div>
+              <div class="text-sm font-semibold text-white">${String(item.q || item.prompt || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                 ${item.opts.map((opt, oIdx) => `
                   <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-700 hover:border-indigo-500 cursor-pointer">

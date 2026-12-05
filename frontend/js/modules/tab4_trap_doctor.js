@@ -36,7 +36,7 @@ window.renderTrapCard = function (t, idx, total) {
 
       <div class="p-3.5 rounded-xl bg-slate-900 border border-indigo-500/30 space-y-2.5">
         <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">3. Spot & Defuse Mini-Drill</div>
-        <p class="text-xs md:text-sm text-slate-100">${t.miniDrill.prompt}</p>
+        <p class="text-xs md:text-sm text-slate-100">${String(t.miniDrill.prompt || t.miniDrill.q || "").replace(/\[(?:IPMAT|JIPMAT|GRE|GMAT|IIM\s+Bangalore)[^\]]*\]\s*/gi, "")}</p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
           ${t.miniDrill.options.map((opt, oi) => {
             let cls = "bg-slate-950 border-slate-800 text-slate-300 hover:border-rose-500";
