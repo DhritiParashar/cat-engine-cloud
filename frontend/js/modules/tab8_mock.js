@@ -6,15 +6,24 @@ window.buildLocalCatFallbackMock = function () {
   const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
   const pt = window.MOCK_PAPER_TYPE || "FULL_DIAGNOSTIC";
   const allowTita = window.MOCK_INCLUDE_NCERT !== false;
+  
+  function _trueCatSection(q) {
+    const raw = `${q.topic || ""} ${q.subtopic || ""} ${q.prompt || q.question || q.q || ""}`.toLowerCase();
+    if (/\b(idiom|synonym|antonym|vocabulary|word pair|completes the sentence|grammatically correct|para[-\s]?jumble|odd one out|summary prompt|passage:|reading comprehension|critical reasoning|inference \(\d+\)|syllogism|all laptops are devices|conclusions:\s*i\.)\b/i.test(raw)) return "VARC";
+    if (/\b(dilr|data interpretation|logical reasoning|caselet|round-robin|scheduling|box-plot|grid data|data table|arrangement|venn|set \d+\s*q\d+|bar graph|pie chart|line graph)\b/i.test(raw)) return "DILR";
+    if (/\b(matrix|invertible|det\(|adj\(|compound interest|simple interest|angle|clock|profit|discount|probability|bag a|minimum value|work|days|salary|cloth|population|election|ratio|alloy|pasture|proportional|alcohol|trains|pipes|cistern|cyclist|workers|remainder|equation|integer|algebra|geometry|logarithm|permutation|combination)\b/i.test(raw)) return "QUANT_CORE";
+    return String(q.section || "QUANT_CORE").toUpperCase();
+  }
+
   const filtered = allowTita ? pool : pool.filter(q => q.q_type === "MCQ");
-  if (pt === "QUANT_SPRINT") return shuffle(filtered.filter(q => q.section === "QUANT_CORE")).slice(0, 22);
-  if (pt === "DILR_SPRINT") return shuffle(filtered.filter(q => q.section === "DILR")).slice(0, 20);
-  if (pt === "VARC_SPRINT") return shuffle(filtered.filter(q => q.section === "VARC")).slice(0, 24);
+  if (pt === "QUANT_SPRINT") return shuffle(filtered.filter(q => _trueCatSection(q) === "QUANT_CORE")).slice(0, 22);
+  if (pt === "DILR_SPRINT") return shuffle(filtered.filter(q => _trueCatSection(q) === "DILR")).slice(0, 20);
+  if (pt === "VARC_SPRINT") return shuffle(filtered.filter(q => _trueCatSection(q) === "VARC")).slice(0, 24);
   if (pt === "NCERT_HIGHER_MATH_SPRINT") return shuffle(filtered).slice(0, 25);
   return [
-    ...shuffle(filtered.filter(q => q.section === "VARC")).slice(0, 24),
-    ...shuffle(filtered.filter(q => q.section === "DILR")).slice(0, 20),
-    ...shuffle(filtered.filter(q => q.section === "QUANT_CORE")).slice(0, 22)
+    ...shuffle(filtered.filter(q => _trueCatSection(q) === "VARC")).slice(0, 24),
+    ...shuffle(filtered.filter(q => _trueCatSection(q) === "DILR")).slice(0, 20),
+    ...shuffle(filtered.filter(q => _trueCatSection(q) === "QUANT_CORE")).slice(0, 22)
   ];
 };
 window.MOCK_ANSWERS = {};
