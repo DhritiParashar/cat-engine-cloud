@@ -1451,7 +1451,7 @@
   <div class="top">
     <div>
       <div class="eng">GOALisB CAT EVALUATION ENGINE</div>
-      <div class="ttl">OFFICIAL CAT DIAGNOSTIC MARKSHEET</div>
+      <div class="ttl">CAT Format DIAGNOSTIC MARKSHEET</div>
       <div class="meta"><strong>Candidate:</strong> ${candidate} &nbsp;|&nbsp; <strong>Assessment Serial ID:</strong> ${rec.serialId} &nbsp;|&nbsp; <strong>Date:</strong> ${rec.date}</div>
     </div>
     <div class="right">
