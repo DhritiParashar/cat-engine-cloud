@@ -2,6 +2,13 @@
 // LIVE POSTGRESQL NON-REPETITIVE PRACTICE DRILLS & SUB-TAB STATE LOCK (TABS 1-3)
 // ==============================================================================
 (function () {
+  function _catStrictClassify(q) {
+    const raw = `${q.section || ""} ${q.sec || ""} ${q.topic || ""} ${q.prompt || q.q || ""}`.toLowerCase();
+    if (/\b(idiom|synonym|antonym|vocabulary|word pair|completes the sentence|grammatically correct|para[-\s]?jumble|odd one out|summary prompt|passage:|reading comprehension|critical reasoning|inference \(\d+\)|syllogism|all laptops are devices|conclusions:\s*i\.)\b/i.test(raw)) return "VARC";
+    if (/\b(dilr|data interpretation|logical reasoning|caselet|round-robin|scheduling|box-plot|grid data|data table|arrangement|venn|set \d+\s*q\d+)\b/i.test(raw)) return "DILR";
+    return "QA";
+  }
+
   window._PG_DRILL_CACHE = null;
   window._PG_DRILL_PROMISE = null;
   window._SEEN_DRILL_KEYS = new Set(JSON.parse(localStorage.getItem("cat_seen_drill_keys_v1") || "[]"));

@@ -4,6 +4,13 @@
 // - Excludes practice drills, sectional mocks, and 0-score unattempted runs
 // ==============================================================================
 (function () {
+  function _catStrictClassify(q) {
+    const raw = `${q.section || ""} ${q.sec || ""} ${q.topic || ""} ${q.prompt || q.q || ""}`.toLowerCase();
+    if (/\b(idiom|synonym|antonym|vocabulary|word pair|completes the sentence|grammatically correct|para[-\s]?jumble|odd one out|summary prompt|passage:|reading comprehension|critical reasoning|inference \(\d+\)|syllogism|all laptops are devices|conclusions:\s*i\.)\b/i.test(raw)) return "VARC";
+    if (/\b(dilr|data interpretation|logical reasoning|caselet|round-robin|scheduling|box-plot|grid data|data table|arrangement|venn|set \d+\s*q\d+)\b/i.test(raw)) return "DILR";
+    return "QA";
+  }
+
   window.renderCatFullMockForecaster6 = function (el) {
     const target = el || document.getElementById("main-workspace");
     if (!target) return;

@@ -2,6 +2,13 @@
 // AUTHORITATIVE 4-MODE SYNC ENGINE: CAT | XAT | NMAT ADAPTIVE | SNAP SPEED SPRINT
 // ==============================================================================
 (function () {
+  function _catStrictClassify(q) {
+    const raw = `${q.section || ""} ${q.sec || ""} ${q.topic || ""} ${q.prompt || q.q || ""}`.toLowerCase();
+    if (/\b(idiom|synonym|antonym|vocabulary|word pair|completes the sentence|grammatically correct|para[-\s]?jumble|odd one out|summary prompt|passage:|reading comprehension|critical reasoning|inference \(\d+\)|syllogism|all laptops are devices|conclusions:\s*i\.)\b/i.test(raw)) return "VARC";
+    if (/\b(dilr|data interpretation|logical reasoning|caselet|round-robin|scheduling|box-plot|grid data|data table|arrangement|venn|set \d+\s*q\d+)\b/i.test(raw)) return "DILR";
+    return "QA";
+  }
+
   window._ACTIVE_CAT_MODE = window._ACTIVE_CAT_MODE || "CAT";
 
   window.detectActiveCatPortalMode = function () {
