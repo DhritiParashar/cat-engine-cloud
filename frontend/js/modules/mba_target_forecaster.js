@@ -1485,7 +1485,7 @@
       setTimeout(function () { window.print(); }, 400);
     };
   <\/script>
-</body>
+<footer style="margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:10px;color:#64748b;text-align:center;">CAT (Common Admission Test) is conducted by the Indian Institutes of Management (IIMs). GOALisB is an independent test-preparation platform and is not affiliated with, endorsed, or approved by any IIM. All practice items and simulators are original GOALisB creations.</footer></body>
 </html>`);
     win.document.close();
   };
