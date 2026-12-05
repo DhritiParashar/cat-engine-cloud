@@ -9,9 +9,12 @@ window.buildLocalCatFallbackMock = function () {
   
   function _trueCatSection(q) {
     const raw = `${q.topic || ""} ${q.subtopic || ""} ${q.prompt || q.question || q.q || ""}`.toLowerCase();
-    if (/\b(idiom|synonym|antonym|vocabulary|word pair|completes the sentence|grammatically correct|para[-\s]?jumble|odd one out|summary prompt|passage:|reading comprehension|critical reasoning|inference \(\d+\)|syllogism|all laptops are devices|conclusions:\s*i\.)\b/i.test(raw)) return "VARC";
-    if (/\b(dilr|data interpretation|logical reasoning|caselet|round-robin|scheduling|box-plot|grid data|data table|arrangement|venn|set \d+\s*q\d+|bar graph|pie chart|line graph)\b/i.test(raw)) return "DILR";
-    if (/\b(matrix|invertible|det\(|adj\(|compound interest|simple interest|angle|clock|profit|discount|probability|bag a|minimum value|work|days|salary|cloth|population|election|ratio|alloy|pasture|proportional|alcohol|trains|pipes|cistern|cyclist|workers|remainder|equation|integer|algebra|geometry|logarithm|permutation|combination)\b/i.test(raw)) return "QUANT_CORE";
+    // 1. Strict Quant check FIRST (catches pipelines, clocks, profit/discount, algebra, geometry, matrices)
+    if (/\b(automated pipelines|working together at constant rates|acute angle.*clock|hour hand and the minute hand|marks his goods|cost price|net profit percentage|matrix|invertible|det\(|adj\(|compound interest|simple interest|probability|bag a|minimum value|salary|cloth|population|election|ratio|alloy|pasture|proportional|alcohol|trains|pipes|cistern|cyclist|workers|remainder|equation|integer|algebra|geometry|logarithm|permutation|combination)\b/i.test(raw)) return "QUANT_CORE";
+    // 2. Strict VARC check (catches idioms, word pairs, syllogisms, passages, RC, summaries)
+    if (/\b(idiom|burn the midnight oil|synonym|antonym|vocabulary|word pair|completes the sentence|grammatically correct|para[-\s]?jumble|odd one out|summary prompt|passage:|reading comprehension|critical reasoning|inference \(\d+\)|syllogism|all laptops are devices|conclusions:\s*i\.)\b/i.test(raw)) return "VARC";
+    // 3. Strict DILR check
+    if (/\b(dilr|data interpretation|logical reasoning|caselet|round-robin|scheduling|box-plot|grid data|data table|arrangement|venn|set \d+\s*q\d+|bar graph|pie chart|line graph|analysts.*from mumbai|market share|revenue grows|fractions is the largest|is integer x\s*>\s*0|senior debt)\b/i.test(raw)) return "DILR";
     return String(q.section || "QUANT_CORE").toUpperCase();
   }
 
@@ -760,7 +763,7 @@ window.printOfficialDiagnosticMarksheet = function () {
   `;
 
   const origTitle = document.title;
-  document.title = `GOALisB CAT Official Score Report - ${serialId}`;
+  document.title = `GOALisB GOALisB CAT Score Report - ${serialId}`;
   window.print();
   setTimeout(() => { document.title = origTitle; }, 1000);
 };
@@ -792,7 +795,7 @@ window.printOfficialDiagnosticMarksheet = function () {
     const printBtn = document.querySelector("#btn-export-mock-sheet button[onclick*='print']");
     if (printBtn) {
       printBtn.setAttribute("onclick", "window.printOfficialDiagnosticMarksheet()");
-      printBtn.innerHTML = "&#128424; Download CAT Official Score Report PDF";
+      printBtn.innerHTML = "&#128424; Download GOALisB CAT Score Report PDF";
     }
     document.querySelectorAll("#tab-content > div > div").forEach((card, idx) => {
       const qs = window.MOCK_QUESTIONS_CACHE || [];
