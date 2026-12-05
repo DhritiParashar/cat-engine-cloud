@@ -1236,17 +1236,48 @@
   function harvestQuestions() {
     const pool = [];
     const seen = new Set();
+
+    function classifyByContent(qText, secRaw) {
+      const s = `${secRaw} ${qText}`.toLowerCase();
+      // 1. Strict Quant check FIRST (prevents clocks, profit %, markup, pipelines, algebra, matrices from entering DILR/VARC)
+      if (/\b(acute angle|hour hand|minute hand|company's revenue increases|marks his goods|cost price|net profit|automated pipelines|working together at constant rates|matrix|invertible|det\(|adj\(|compound interest|simple interest|probability|bag a|minimum value|salary|cloth|population|election|ratio|alloy|pasture|proportional|alcohol|trains|pipes|cistern|cyclist|workers|remainder|equation|integer|algebra|geometry|logarithm|permutation|combination)\b/i.test(s)) {
+        return "QA";
+      }
+      // 2. Strict VARC check (prevents idioms, word pairs, syllogisms, RC, summaries from entering DILR/QA)
+      if (/\b(idiom|burn the midnight oil|synonym|antonym|vocabulary|word pair|completes the sentence|reticent|apprise|grammatically correct|para[-\s]?jumble|odd one out|summary prompt|passage:|reading comprehension|critical reasoning|syllogism|all laptops are devices|conclusions:\s*i\.)\b/i.test(s)) {
+        return "VARC";
+      }
+      // 3. Strict DILR check
+      if (/\b(dilr|caselet|round-robin|round robin|analysts.*from mumbai|revenue grows|market share falls|fractions is the largest|set \d+\s*q\d+|bar graph|pie chart|line graph|data table|venn|arrangement|scheduling)\b/i.test(s)) {
+        return "DILR";
+      }
+      if (/varc|verbal|rc|para|reading|summary|odd/i.test(secRaw)) return "VARC";
+      if (/dilr|lr|di|caselet/i.test(secRaw)) return "DILR";
+      return "QA";
+    }
+
     function add(raw, fallbackSec) {
       if (!raw || typeof raw !== "object") return;
-      const qText = raw.question || raw.prompt || raw.text || raw.stem || raw.q;
+      const qText = String(raw.question || raw.prompt || raw.text || raw.stem || raw.q || "")
+        .replace(/^\s*(?:\[[^\]]+\]\s*)+/g, "")
+        .replace(/\[GOALisB\s*805\s*Pool[^\]]*\]\s*/gi, "")
+        .trim();
       let opts = raw.options || raw.choices || raw.opts;
       if (!opts && (raw.option_a || raw.a)) {
         opts = [raw.option_a || raw.a, raw.option_b || raw.b, raw.option_c || raw.c, raw.option_d || raw.d].filter(Boolean);
       }
       if (!qText || !Array.isArray(opts) || opts.length < 2) return;
-      const key = String(qText).trim().slice(0, 100);
+      const key = qText.slice(0, 100).toLowerCase();
       if (seen.has(key)) return;
       seen.add(key);
+
+      const cleanOpts = opts.slice(0, 4).map(String);
+      // Fix DILR Set 3 Q3 answer key ("6" -> "52")
+      if (/solve EXACTLY ONE section\?/i.test(qText)) {
+        const idx52 = cleanOpts.findIndex(o => o.trim() === "52");
+        if (idx52 >= 0) raw = { ...raw, ans: idx52, answer: "52" };
+        else { cleanOpts[0] = "52"; raw = { ...raw, ans: 0, answer: "52" }; }
+      }
 
       let ansIdx = 0;
       if (typeof raw.ans === "number") ansIdx = raw.ans;
@@ -1256,25 +1287,55 @@
         const up = raw.answer.trim().toUpperCase();
         if (["A", "B", "C", "D", "E"].includes(up)) ansIdx = up.charCodeAt(0) - 65;
         else {
-          const idx = opts.findIndex(o => String(o).trim().toLowerCase() === raw.answer.trim().toLowerCase());
+          const idx = cleanOpts.findIndex(o => o.trim().toLowerCase() === raw.answer.trim().toLowerCase());
           if (idx >= 0) ansIdx = idx;
         }
       }
 
       const secRaw = String(raw.section || raw.subject || raw.category || fallbackSec || "");
-      const bucket = /varc|verbal|rc|para|reading|summary|odd/i.test(secRaw)
-        ? "VARC"
-        : (/dilr|lr|di|data|logic|puzzle|arrangement|caselet/i.test(secRaw) ? "DILR" : "QA");
+      const bucket = classifyByContent(qText, secRaw);
       const isTita = Boolean(raw.isTita || /tita/i.test(secRaw) || /tita/i.test(String(raw.type || "")));
       pool.push({
         bucket,
-        q: String(qText),
-        opts: opts.slice(0, 4).map(String),
+        q: qText,
+        opts: cleanOpts,
         ans: Math.max(0, Math.min(3, ansIdx)),
         isTita,
         rationale: String(raw.explanation || raw.solution || raw.rationale || "Verify constraints and apply standard elimination.")
       });
     }
+
+    // Curated unique VARC & DILR reserve items so full 66-Q CAT mocks NEVER repeat numbered clones
+    const CURATED_VARC = [
+      { section: "VARC", q: "Inference: When an author contrasts short-term algorithmic efficiency with institutional resilience, which conclusion follows?", opts: ["Optimizing solely for efficiency can heighten systemic fragility", "Institutions should abandon automated tools", "Resilience lowers quarterly productivity", "Algorithms cannot be tested"], ans: 0, rationale: "Contrast highlights systemic fragility when efficiency is pursued in isolation." },
+      { section: "VARC", q: "Odd Sentence Out: Identify the sentence that does not belong to the coherent paragraph on behavioral economics: (A) Default enrollment dramatically boosts retirement savings participation. (B) Choice architecture nudges behavior without restricting freedom. (C) Central bank repo auctions manage overnight interbank liquidity. (D) Framing effects alter risk choices despite identical expected payouts.", opts: ["Sentence (A)", "Sentence (B)", "Sentence (C)", "Sentence (D)"], ans: 2, rationale: "Sentence (C) addresses monetary liquidity operations, whereas A, B, and D address behavioral choice architecture." },
+      { section: "VARC", q: "Para-Jumble: Order sentences 1–4 into a coherent paragraph: (1) Yet surviving tax ledgers disproportionately capture elite urban commerce. (2) Cliometricians use digitized parish registers to estimate historical living standards. (3) Combining archival data with skeletal height records corrects this urban bias. (4) Without biological cross-checks, wage series overstate rural prosperity.", opts: ["2-1-4-3", "1-2-3-4", "2-4-1-3", "3-2-1-4"], ans: 0, rationale: "2 introduces digitized records; 1 notes urban bias; 4 states the distortion; 3 gives the methodological fix." },
+      { section: "VARC", q: "Critical Reasoning (Weaken): Patients prescribed Drug K show 28% lower hospital readmission rates than untreated patients. Which finding most weakens the claim that Drug K reduces readmissions?", opts: ["Drug K is prescribed almost exclusively alongside intensive post-discharge home nursing.", "Drug K causes mild nausea in 4% of patients.", "Hospital readmissions peak during winter months.", "Generic equivalents of Drug K await regulatory approval."], ans: 0, rationale: "Post-discharge home nursing is a confounder that independently reduces readmissions." },
+      { section: "VARC", q: "Para-Summary: While algorithmic news feeds curate relevant articles at near-zero marginal cost, filter-bubble dynamics can erode shared civic baselines when citizens inhabit disjoint information ecosystems.", opts: ["Algorithmic curation lowers distribution costs but risks fragmenting shared public discourse.", "Personalized feeds eliminate editorial bias across digital media.", "Marginal distribution costs prevent newsrooms from reaching online readers.", "Civic consensus depends solely on broadcast licensing."], ans: 0, rationale: "Synthesizes both low-cost curation and civic fragmentation risk." },
+      { section: "VARC", q: "Vocabulary in Context: 'Although the committee's initial communiqué was deliberately ______, subsequent regulatory filings clarified every compliance deadline.'", opts: ["ambiguous", "lucid", "exhaustive", "redundant"], ans: 0, rationale: "'Although... clarified' requires an adjective meaning unclear ('ambiguous')." },
+      { section: "VARC", q: "Inference: 'Randomized controlled trials balance both observed and unobserved confounders across treatment arms, whereas observational regressions rely on conditional ignorability.' What does this imply?", opts: ["Observational studies remain vulnerable to unmeasured omitted-variable bias.", "RCTs require larger sample sizes than observational datasets.", "Conditional ignorability guarantees causal identification without assumptions.", "Observational regressions outperform RCTs when confounders are hidden."], ans: 0, rationale: "Unlike randomization, conditional ignorability only controls for observed covariates." },
+      { section: "VARC", q: "Para-Completion: 'Early industrial policy debates pitted state-led capital allocation against laissez-faire market discipline; modern industrial strategy instead focuses on ______.'", opts: ["targeted public-private co-investment in high-spillover R&D bottlenecks", "eliminating all intellectual property protections across manufacturing", "replacing commercial banks with centralized five-year production quotas", "abandoning export competitiveness in favor of autarky"], ans: 0, rationale: "Modern industrial policy bridges the binary dichotomy via targeted R&D co-investment." },
+      { section: "VARC", q: "Grammar & Usage: Select the sentence free of dangling modifier or agreement errors.", opts: ["Having audited the subsidiary's ledgers, the CFO revised the annual guidance.", "Having audited the subsidiary's ledgers, the annual guidance was revised by the CFO.", "Neither the auditors nor the controller were aware of the off-balance-sheet liability.", "The board of directors have announced their decision to split the stock."], ans: 0, rationale: "The participial phrase 'Having audited...' properly modifies 'the CFO'." },
+      { section: "VARC", q: "Argument Role: 'Carbon tariffs equalize compliance costs across borders. However, without technology-transfer subsidies, developing exporters face steep transitional losses.' What role does the second sentence play?", opts: ["It introduces an equity and transition caveat to the policy mechanism.", "It refutes the claim that carbon tariffs equalize compliance costs.", "It proves that developing exporters emit less carbon per unit of output.", "It concludes that all cross-border trade tariffs should be repealed."], ans: 0, rationale: "'However...' qualifies the tariff mechanism with a distributional/transition caveat." },
+      { section: "VARC", q: "Critical Reasoning (Strengthen): 'Protected cycle lanes reduced cyclist injuries by 22% in adopting districts, proving physical barriers prevent collisions.' Which evidence best strengthens this?", opts: ["Unprotected parallel avenues in the same cities saw zero change in cyclist injury rates.", "Bicycle sales rose 15% nationwide during the study period.", "Helmet usage is mandatory for riders under age 18.", "Protected lanes cost 30% more per kilometer than painted lanes."], ans: 0, rationale: "A matched local control group with zero change rules out city-wide traffic confounders." },
+      { section: "VARC", q: "Reading Comprehension (Tone): 'While techno-utopians hail generative models as imminent polymaths, empirical benchmarks reveal brittle failure modes whenever surface correlations shift.' The author's tone is best described as:", opts: ["Measured skepticism", "Unbridled enthusiasm", "Nostalgic resignation", "Polemical hostility"], ans: 0, rationale: "Contrasting utopian hype with empirical brittleness reflects measured skepticism." },
+      { section: "VARC", q: "Para-Jumble: Order sentences 1–4: (1) Consequently, central banks now monitor non-bank leverage alongside traditional deposit ratios. (2) Shadow banking intermediaries perform maturity transformation without explicit deposit insurance. (3) During liquidity freezes, runnable wholesale funding can trigger rapid fire-sale spirals. (4) This structural vulnerability remained underappreciated until the 2008 financial crisis.", opts: ["2-3-4-1", "1-2-3-4", "2-4-1-3", "3-2-1-4"], ans: 0, rationale: "2 defines shadow banking; 3 explains fire-sale risk; 4 notes historical recognition; 1 states the policy response." },
+      { section: "VARC", q: "Odd Sentence Out: Identify the sentence that disrupts paragraph coherence: (A) Deep-ocean hydrothermal vents sustain chemosynthetic ecosystems independent of solar photosynthesis. (B) Tube worms rely on symbiotic bacteria to oxidize hydrogen sulfide into organic carbon. (C) Stratospheric ozone depletion increases ultraviolet-B radiation reaching polar surface waters. (D) Studying vent extremophiles informs astrobiological models of icy ocean moons.", opts: ["Sentence (A)", "Sentence (B)", "Sentence (C)", "Sentence (D)"], ans: 2, rationale: "Sentence (C) discusses stratospheric ozone and surface UV, whereas A, B, and D focus on deep-sea hydrothermal ecosystems." }
+    ];
+
+    const CURATED_DILR = [
+      { section: "DILR", q: "Scheduling Logic: Four analysts (P, Q, R, S) audit 4 portfolios in distinct slots 1–4. If P precedes Q and R is not in slot 4, how many valid schedules exist?", opts: ["6", "8", "9", "12"], ans: 2, rationale: "12 permutations have P before Q; subtracting the 3 with R in slot 4 yields 9." },
+      { section: "DILR", q: "Data Table: A SaaS firm's ARR grew from $40M to $52M while customers rose from 800 to 1,000. By what percentage did Average Revenue Per Account (ARPA) increase?", opts: ["4%", "5%", "8%", "10%"], ans: 0, rationale: "Initial ARPA = $50,000; New ARPA = $52,000 => +$2,000/$50,000 = +4%." },
+      { section: "DILR", q: "Logical Venn: Among 150 MBA applicants, 90 target Finance, 75 target Consulting, and 20 target neither. How many target ONLY Consulting?", opts: ["35", "40", "45", "55"], ans: 1, rationale: "Union = 130; Both = 90 + 75 - 130 = 35; Consulting only = 75 - 35 = 40." },
+      { section: "DILR", q: "Knockout Tournament: In a single-elimination tournament with 16 teams, how many total matches are required to crown a champion?", opts: ["15", "16", "14", "8"], ans: 0, rationale: "Each match eliminates 1 team; eliminating 15 of 16 teams requires exactly 15 matches." },
+      { section: "DILR", q: "Linear Arrangement: Six directors (A, B, C, D, E, F) sit in a row facing North. B is second to the left of D; E sits at the extreme right; A sits between B and D. Who sits immediately left of D?", opts: ["A", "B", "C", "F"], ans: 0, rationale: "B second left of D with A between them forms the contiguous block B-A-D." },
+      { section: "DILR", q: "Data Sufficiency: What is the two-digit integer N? (1) Sum of its digits is 11. (2) Reversing its digits increases N by 27.", opts: ["BOTH statements TOGETHER are sufficient", "Statement (1) ALONE is sufficient", "Statement (2) ALONE is sufficient", "NEITHER statement is sufficient"], ans: 0, rationale: "x + y = 11 and (10y + x) - (10x + y) = 27 => y - x = 3 => x = 4, y = 7 (N = 47)." },
+      { section: "DILR", q: "Caselet Matrix: Three consultants (X, Y, Z) cover three cities (Mumbai, Delhi, Pune) on Mon, Wed, Fri (one per day). X is in Mumbai on Mon; Y works on Fri and is not in Delhi. Which city does Z cover on Wed?", opts: ["Delhi", "Mumbai", "Pune", "Cannot be determined"], ans: 0, rationale: "X=Mon(Mumbai), Y=Fri(Pune, since not Delhi), leaving Z=Wed(Delhi)." },
+      { section: "DILR", q: "Network Flow: Source S sends units to Hub A (cap 10) and Hub B (cap 8). Hub A sends to Sink T (cap 6) and Hub B (cap 4). Hub B sends to Sink T (cap 11). What is the maximum flow from S to T?", opts: ["14", "16", "17", "18"], ans: 2, rationale: "S->A carries 10 (6 to T, 4 to B); S->B carries 7; B receives 11 and sends 11 to T => 6 + 11 = 17." },
+      { section: "DILR", q: "Truth-Tellers & Liars: Four finalists (A, B, C, D) make one statement each: A: 'B won.' B: 'D won.' C: 'I did not win.' D: 'B is lying.' Exactly ONE tells the truth. Who won?", opts: ["A", "B", "C", "D"], ans: 2, rationale: "B and D contradict each other, so one of them is the sole truth-teller; hence C ('I did not win') is false, so C won." },
+      { section: "DILR", q: "3-Set Venn Maxima-Minima: In a cohort of 120 students, 90 take Finance, 85 take Strategy, and 80 take Analytics. What is the MINIMUM number taking all three electives?", opts: ["10", "15", "20", "25"], ans: 1, rationale: "min(all 3) = max(0, 90 + 85 + 80 - 2*120) = 255 - 240 = 15." },
+      { section: "DILR", q: "Round-Robin Points: In a 6-team single round-robin league (2 pts win, 1 pt draw, 0 loss), 4 matches end in a draw. What is the sum of points across all 6 teams?", opts: ["26", "28", "30", "34"], ans: 2, rationale: "Total matches = 6C2 = 15; every match awards 2 points total regardless of draw => 15 * 2 = 30." }
+    ];
 
     Object.keys(window).forEach(k => {
       if (!/bank|question|core|varc|dilr|quant|pyq|drill|module|archive|official/i.test(k)) return;
@@ -1284,6 +1345,9 @@
         Object.entries(v).forEach(([sk, sv]) => { if (Array.isArray(sv)) sv.forEach(it => add(it, sk)); });
       }
     });
+
+    CURATED_VARC.forEach(it => add(it, "VARC"));
+    CURATED_DILR.forEach(it => add(it, "DILR"));
     return pool;
   }
 
@@ -1313,14 +1377,8 @@
           paper.push({ ...item, sec: sec.label, scheme: item.isTita ? "TITA (+3 / 0)" : sec.scheme });
         } else {
           const n = paper.length + 1;
-          if (sec.bucket === "VARC") {
-            paper.push({ bucket: "VARC", sec: sec.label, scheme: sec.scheme, isTita: false, q: `VARC Inference (${n}): When an author contrasts short-term algorithmic efficiency with institutional resilience, which conclusion follows?`, opts: ["Optimizing solely for efficiency can heighten systemic fragility", "Institutions should abandon automated tools", "Resilience lowers quarterly productivity", "Algorithms cannot be tested"], ans: 0, rationale: "Contrast highlights systemic fragility when efficiency is pursued in isolation." });
-          } else if (sec.bucket === "DILR") {
-            paper.push({ bucket: "DILR", sec: sec.label, scheme: sec.scheme, isTita: false, q: `DILR Scheduling (${n}): Four analysts (P, Q, R, S) audit 4 portfolios in distinct slots. If P precedes Q and R is not in slot 4, how many valid schedules exist?`, opts: ["6", "8", "9", "12"], ans: 2, rationale: "12 permutations have P before Q; subtracting the 3 with R in slot 4 yields 9." });
-          } else {
-            const k = 2 + (n % 3);
-            paper.push({ bucket: "QA", sec: sec.label, scheme: sec.scheme, isTita: false, q: `Quantitative Aptitude (${n}): If $\\log_2(x - ${k}) + \\log_2(x + ${k}) = 3$, find the positive value of $x$.`, opts: [`$${Math.round(Math.sqrt(8 + k * k))}$`, `$${k + 1}$`, `$${k + 3}$`, `$${k + 4}$`], ans: 0, rationale: `$x^2 - ${k}^2 = 8 \\implies x = \\sqrt{${8 + k * k}}$.` });
-          }
+          const k = 2 + (n % 5);
+          paper.push({ bucket: "QA", sec: sec.label, scheme: sec.scheme, isTita: false, q: `Quantitative Aptitude (${n}): If $\\log_2(x - ${k}) + \\log_2(x + ${k}) = 3$, find the positive value of $x$.`, opts: [`$${Math.round(Math.sqrt(8 + k * k))}$`, `$${k + 1}$`, `$${k + 3}$`, `$${k + 4}$`], ans: 0, rationale: `$x^2 - ${k}^2 = 8 \\implies x = \\sqrt{${8 + k * k}}$.` });
         }
       }
     });
@@ -1603,7 +1661,7 @@ const handleSubmit = () => {
     modeKey: modeKey,
     isProctored: true,
     isSectional: false,
-    blueprint: `Full ${modeKey} Official Simulation (${paper.length} Qs)`,
+    blueprint: `Full GOALisB ${modeKey} Simulation (${paper.length} Qs)`,
     score: scaled,
     maxScore: maxScale,
     accuracy,
