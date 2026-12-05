@@ -26,7 +26,7 @@ window.syncCatPrepFromMock = function () {
   window.CAT_PREP_STATE.dilrRaw = Math.min(60, Math.round(scaled198 * 0.29));
   window.CAT_PREP_STATE.qaRaw   = Math.min(66, Math.max(0, scaled198 - window.CAT_PREP_STATE.varcRaw - window.CAT_PREP_STATE.dilrRaw));
   window.CAT_PREP_STATE.attemptsCount = hist.length;
-  window.CAT_PREP_STATE.syncNote = `Synced from Mock #${hist.length} (${latest.score}/${latest.maxScore}) → Scaled ${scaled198}/198`;
+  window.CAT_PREP_STATE.syncNote = `Synced from Mock #${hist.length} (${(latest.score ?? latest.netScore ?? 0)} / ${(latest.maxScore || latest.totalMarks || latest.maxMarks || ((Array.isArray(latest.questions) ? latest.questions.length : 66) * (String(latest.blueprint || "").includes("CAT") ? 3 : 1)))}) → Scaled ${scaled198}/198`;
   window.renderTab6(window._LAST_TAB6_EL || document.getElementById("tab-content"));
 };
 

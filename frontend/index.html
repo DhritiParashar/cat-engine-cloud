@@ -1336,7 +1336,7 @@
       <div class="pt-4 mt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/70 dark:bg-indigo-950/40 p-3 rounded-xl border border-indigo-200 dark:border-indigo-800">
           <div class="text-xs font-extrabold text-indigo-900 dark:text-indigo-200">
-            Inspecting <span class="font-mono">${esc(rec.serialId)}</span> &bull; ${rec.score} / ${rec.maxScore} pts (${rec.accuracy}% Accuracy)
+            Inspecting <span class="font-mono">${esc(rec.serialId)}</span> &bull; ${(rec.score ?? rec.netScore ?? 0)} / ${(rec.maxScore || rec.totalMarks || rec.maxMarks || ((Array.isArray(rec.questions) ? rec.questions.length : 66) * (String(rec.blueprint || "").includes("CAT") ? 3 : 1)))} pts (${rec.accuracy}% Accuracy)
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="window._CAT_SUPPRESS_POPUP=false; const r=Array.from(document.querySelectorAll('tr')).find(tr=>tr.textContent.includes('${esc(rec.serialId)}')); const b=r?Array.from(r.querySelectorAll('button')).find(x=>/Marksheet|Script|PDF/i.test(x.textContent||'')):null; if(b)b.click();"
@@ -1386,7 +1386,7 @@
     );
     if (subP) {
       subP.innerHTML = latest
-        ? `Latest Attempt: <strong>${esc(latest.serialId)}</strong> &mdash; <strong>${latest.score} / ${latest.maxScore} pts</strong> (${latest.accuracy}% Accuracy) &bull; Full ledger in Tab 7`
+        ? `Latest Attempt: <strong>${esc(latest.serialId)}</strong> &mdash; <strong>${(latest.score ?? latest.netScore ?? 0)} / ${(latest.maxScore || latest.totalMarks || latest.maxMarks || ((Array.isArray(latest.questions) ? latest.questions.length : 66) * (String(latest.blueprint || "").includes("CAT") ? 3 : 1)))} pts</strong> (${latest.accuracy}% Accuracy) &bull; Full ledger in Tab 7`
         : `No attempts logged for this track yet &bull; Complete a proctored mock above or view Tab 7`;
     }
 
@@ -1409,7 +1409,7 @@
       sel.dataset.sig = sig;
       const prevVal = sel.value;
       sel.innerHTML = `<option value="">Select Mock from Log (${logs.length})...</option>` +
-        logs.map(lg => `<option value="${esc(lg.serialId)}">${esc(lg.serialId)} — ${lg.score}/${lg.maxScore} (${lg.accuracy}%)</option>`).join("");
+        logs.map(lg => `<option value="${esc(lg.serialId)}">${esc(lg.serialId)} — ${(lg.score ?? lg.netScore ?? 0)} / ${(lg.maxScore || lg.totalMarks || lg.maxMarks || ((Array.isArray(lg.questions) ? lg.questions.length : 66) * (String(lg.blueprint || "").includes("CAT") ? 3 : 1)))} (${lg.accuracy}%)</option>`).join("");
       if (prevVal && logs.some(l => l.serialId === prevVal)) sel.value = prevVal;
     }
   }

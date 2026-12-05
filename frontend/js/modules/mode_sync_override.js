@@ -155,7 +155,7 @@
               <td class="py-2.5 px-3 font-mono font-extrabold text-indigo-600">${h.serialId}</td>
               <td class="py-2.5 px-3 text-slate-500">${h.date || ""} ${h.time || ""}</td>
               <td class="py-2.5 px-3 font-bold text-slate-800 dark:text-slate-200">${h.blueprint}</td>
-              <td class="py-2.5 px-3 font-extrabold text-emerald-600">${h.score} / ${h.maxScore}</td>
+              <td class="py-2.5 px-3 font-extrabold text-emerald-600">${(h.score ?? h.netScore ?? 0)} / ${(h.maxScore || h.totalMarks || h.maxMarks || ((Array.isArray(h.questions) ? h.questions.length : 66) * (String(h.blueprint || "").includes("CAT") ? 3 : 1)))}</td>
               <td class="py-2.5 px-3 font-bold">${h.accuracy}% (${h.correct || 0}C/${h.wrong || 0}W)</td>
               <td class="py-2.5 px-3 text-right">
                 <button type="button" onclick="window.downloadOfficialMarksheet4('${h.serialId}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold cursor-pointer">PDF</button>
@@ -296,7 +296,7 @@
             <td class="py-2.5 px-3 font-mono font-extrabold text-indigo-600">${h.serialId}</td>
             <td class="py-2.5 px-3 text-slate-500">${h.date || ""} ${h.time || ""}</td>
             <td class="py-2.5 px-3 font-bold">${h.blueprint}</td>
-            <td class="py-2.5 px-3 font-extrabold text-emerald-600">${h.score} / ${h.maxScore}</td>
+            <td class="py-2.5 px-3 font-extrabold text-emerald-600">${(h.score ?? h.netScore ?? 0)} / ${(h.maxScore || h.totalMarks || h.maxMarks || ((Array.isArray(h.questions) ? h.questions.length : 66) * (String(h.blueprint || "").includes("CAT") ? 3 : 1)))}</td>
             <td class="py-2.5 px-3 font-bold">${h.accuracy}%</td>
             <td class="py-2.5 px-3 text-right">
               <button type="button" onclick="window.downloadOfficialMarksheet4('${h.serialId}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold cursor-pointer">PDF</button>
