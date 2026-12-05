@@ -1470,7 +1470,7 @@
     <thead><tr><th>Section</th><th>Questions</th><th>Correct / Wrong / Unattempted</th><th>Marks Awarded</th></tr></thead>
     <tbody>${secRows.map(s => `<tr><td><strong>${s.section}</strong></td><td>${s.qs} Qs</td><td>${s.correct}C / ${s.wrong}W / ${s.unattempted}U</td><td><strong>${s.marks} / ${s.maxMarks}</strong></td></tr>`).join("")}</tbody>
   </table>
-  <div style="font-size:11px;font-weight:900;text-transform:uppercase;margin-bottom:8px;">Evaluated Answer Script &amp; Official Solutions (${totalQs} Questions)</div>
+  <div style="font-size:11px;font-weight:900;text-transform:uppercase;margin-bottom:8px;">EVALUATED ANSWER SCRIPT & VERIFIED SOLUTIONS (${totalQs} Questions)</div>
   ${questionsHtml}
   <script>
     window.onload = function () {
