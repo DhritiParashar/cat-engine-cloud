@@ -533,7 +533,7 @@ window.estimateCatPercentile = function (rawScore, maxScore) {
 window.printOfficialDiagnosticMarksheet = function () {
   const qs = window.MOCK_QUESTIONS_CACHE || [];
   if (!qs.length) {
-    alert("Start and submit a mock first to generate your Official CAT Score Report.");
+    alert("Start and submit a mock first to generate your CAT Format Score Report.");
     return;
   }
   const serialId = window.ACTIVE_MOCK_SERIAL_ID || window.generateAssessmentSerialId("CAT");
